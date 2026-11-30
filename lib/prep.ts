@@ -10,7 +10,7 @@ export const PREP_INTRO = "Your assessment is only as fair as the air we measure
 
 export const PREP_DO = [
   "Keep windows and doors closed.",
-  "Turn off air purifiers and dehumidifiers.",
+  "Leave your air conditioning (HVAC), dehumidifier and air purifiers running as usual. Please don't turn any of them off or change the settings.",
   "Unplug plug-in air fresheners and diffusers.",
   "Write down where you have seen water, stains or smells, when it started, and any past leaks or repairs. Photos help.",
   "Be there, or have an adult there who knows the history.",
