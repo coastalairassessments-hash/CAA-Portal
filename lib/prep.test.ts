@@ -4,7 +4,8 @@ import { dayBeforeEmail, prepLines } from "./prep";
 describe("prep", () => {
   it("lists the do and don't items", () => {
     const t = prepLines().join("\n");
-    expect(t).toContain("Turn off air purifiers and dehumidifiers");
+    expect(t).toContain("Leave your air conditioning (HVAC), dehumidifier and air purifiers running as usual");
+    expect(t).not.toMatch(/turn (them |it |everything )?off (the |your )?(a\/c|hvac|air|dehumid|purif|everything)/i);
     expect(t).toContain("Don't cook on the stove top, take long hot showers, or vape");
   });
   it("writes the day-before email with the booking link", () => {
