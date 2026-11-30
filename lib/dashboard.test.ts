@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { money, needsYou, nextUp, pipeline, refundsDueCents, type DashRow } from "./dashboard";
+import { cancellations, money, needsYou, nextUp, pipeline, refundsDueCents, type DashRow } from "./dashboard";
 
 const NOW = new Date("2026-10-26T17:00:00Z"); // Mon Oct 26, 1 PM Eastern
 const base: DashRow = {
@@ -97,5 +97,22 @@ describe("pipeline", () => {
       { ...base, id: "7", status: "cancelled" },
     ];
     expect(pipeline(rows)).toEqual({ new: 1, waitingDeposit: 1, booked: 1, toInvoice: 1, awaitingPayment: 1, paid: 1 });
+  });
+});
+
+describe("cancellations", () => {
+  const c = (id: string, cancelled_at: string | null, paid: boolean, status = "cancelled"): DashRow => ({
+    ...base, id, status, cancelled_at, deposit_paid_at: paid ? "2026-10-20T14:00:00Z" : null,
+  });
+  it("counts the last 7 and 30 days and splits looked from paid", () => {
+    const rows = [
+      c("a", "2026-10-25T12:00:00Z", false), // 1 day ago, looked
+      c("b", "2026-10-22T12:00:00Z", true), // 4 days ago, paid
+      c("c", "2026-10-10T12:00:00Z", false), // 16 days ago, looked
+      c("d", "2026-09-20T12:00:00Z", true), // 36 days ago, out of range
+      c("e", null, false), // no cancel time, never counted
+      c("f", "2026-10-25T12:00:00Z", true, "confirmed"), // not cancelled
+    ];
+    expect(cancellations(rows, NOW)).toEqual({ last7: 2, last30: 3, paid30: 1, looked30: 2 });
   });
 });

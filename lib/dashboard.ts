@@ -28,6 +28,7 @@ export type DashRow = {
   cancel_refund_cents?: number | null;
   referral_code?: string | null;
   referral_thanked_at?: string | null;
+  cancelled_at?: string | null;
 };
 
 const easternDay = (iso: string) => todayInNewYork(new Date(iso));
@@ -131,3 +132,17 @@ export function pipeline(rows: DashRow[]) {
 
 // Paid jobs that a partner sent and nobody has thanked yet.
 export const referrersToThank = (rows: DashRow[]): number => rows.filter(needsThanks).length;
+
+// Cancellations over the last 7 and 30 days (by when they were cancelled), split into clients who
+// only looked (no deposit paid) and clients who paid and then cancelled. Pure counts, nothing derived.
+export function cancellations(rows: DashRow[], now: Date = new Date()) {
+  const cancelled = rows.filter((r) => r.status === "cancelled" && r.cancelled_at);
+  const within = (days: number) => cancelled.filter((r) => Date.parse(r.cancelled_at as string) > now.getTime() - days * 86_400_000);
+  const d30 = within(30);
+  return {
+    last7: within(7).length,
+    last30: d30.length,
+    paid30: d30.filter((r) => !!r.deposit_paid_at).length,
+    looked30: d30.filter((r) => !r.deposit_paid_at).length,
+  };
+}
