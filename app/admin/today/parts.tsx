@@ -2,7 +2,7 @@ import Link from "next/link";
 import { mapsLink, type AdminRow } from "@/lib/admin";
 import { formatTime, fullAddress, jobLabel } from "@/lib/labels";
 import { onMyWayText, runningLateText, smsLink } from "@/lib/confirm";
-import { type DashRow, type money, type needsYou, type pipeline } from "@/lib/dashboard";
+import { type DashRow, type cancellations, type money, type needsYou, type pipeline } from "@/lib/dashboard";
 import { formatMoney } from "@/lib/pricing";
 import { progress } from "@/lib/stage";
 import { formatDateLabel } from "@/lib/dates";
@@ -163,7 +163,7 @@ export function Motion({ rows, today }: { rows: Job[]; today: string }) {
           </Link>
         ))}
       </div>
-      {list.length > shown.length && <Link className="adm-link" href="/admin">See all {list.length}</Link>}
+      {list.length > shown.length && <Link className="adm-link" href="/admin?tab=motion">See all {list.length}</Link>}
     </section>
   );
 }
@@ -212,6 +212,21 @@ export function Later({ rows }: { rows: Job[] }) {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function Cancellations({ c }: { c: ReturnType<typeof cancellations> }) {
+  return (
+    <section className="adm-group">
+      <h2>Cancellations</h2>
+      <div className="adm-table">
+        <span>Last 7 days</span><span className="amt">{c.last7}</span>
+        <span>Last 30 days</span><span className="amt">{c.last30}</span>
+        <span>Looked, no deposit</span><span className="amt">{c.looked30}</span>
+        <span>Paid, then cancelled</span><span className="amt">{c.paid30}</span>
+      </div>
+      <p className="adm-muted">Counts are for the last 30 days. <Link className="adm-link" href="/admin?tab=declined">See cancelled</Link></p>
     </section>
   );
 }

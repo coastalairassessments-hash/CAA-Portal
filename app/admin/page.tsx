@@ -94,6 +94,9 @@ async function Dashboard({ searchParams }: Props) {
     );
   }
 
+  // The app's address with no list chosen opens Home; the Clients list is always asked for by name (?tab=).
+  if ((await searchParams).tab === undefined) redirect("/admin/today");
+
   const { data, error } = await supabase
     .from("requests")
     .select(
@@ -111,7 +114,7 @@ async function Dashboard({ searchParams }: Props) {
     <>
       <nav className="adm-tabs" aria-label="Clients">
         {CHIPS.map((k) => (
-          <Link key={k} href={k === "motion" ? "/admin" : `/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}>
+          <Link key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}>
             {TAB_LABELS[k]}
             <b>{filterRows(all, k).length}</b>
           </Link>

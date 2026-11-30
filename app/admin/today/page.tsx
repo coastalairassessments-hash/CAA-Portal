@@ -7,9 +7,9 @@ import { todayInNewYork } from "@/lib/dates";
 import { homeDays, laterBookings } from "@/lib/home";
 import type { WeekRow } from "@/lib/week";
 import Schedule2 from "./Schedule";
-import { money, needsYou, nextUp, pipeline, refundsDueCents, referrersToThank } from "@/lib/dashboard";
+import { cancellations, money, needsYou, nextUp, pipeline, refundsDueCents, referrersToThank } from "@/lib/dashboard";
 import { todayLabel } from "@/lib/admin";
-import { JobCard, Later, MoneyCard, Motion, Pipeline, Tiles, type Job } from "./parts";
+import { Cancellations, JobCard, Later, MoneyCard, Motion, Pipeline, Tiles, type Job } from "./parts";
 
 export const metadata: Metadata = {
   title: "Home | Coastal Air Assessments",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const COLUMNS =
-  "id, created_at, status, issue, size_band, preferred_date, preferred_time, name, phone, email, address, city, zip, notes, text_consent, confirmed_date, confirmed_time, block_hours, area, source, booking_mode, en_route_at, arrived_at, left_at, deposit_cents, deposit_paid_at, lab_samples, extras_cents, trip_only, final_paid_at, final_invoice_no, cancel_refund, cancel_refund_cents, refunded_at, email_failed_at, referral_code, referral_thanked_at";
+  "id, created_at, status, issue, size_band, preferred_date, preferred_time, name, phone, email, address, city, zip, notes, text_consent, confirmed_date, confirmed_time, block_hours, area, source, booking_mode, en_route_at, arrived_at, left_at, deposit_cents, deposit_paid_at, lab_samples, extras_cents, trip_only, final_paid_at, final_invoice_no, cancel_refund, cancel_refund_cents, refunded_at, email_failed_at, referral_code, referral_thanked_at, cancelled_at";
 
 async function Schedule({ searchParams }: Props) {
   const q = await searchParams;
@@ -61,6 +61,8 @@ async function Schedule({ searchParams }: Props) {
       <MoneyCard m={money(all)} />
 
       <Pipeline p={pipeline(all)} />
+
+      <Cancellations c={cancellations(all)} />
     </>
   );
 }
