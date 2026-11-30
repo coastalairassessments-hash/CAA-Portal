@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { refundInstructions, stripeSearchUrl } from "@/lib/refundHelp";
 import { Suspense } from "react";
 import Charges from "./Charges";
 import FieldNotes from "./FieldNotes";
@@ -212,10 +213,17 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
           <p className="adm-line">
             {r.refunded_at
               ? `Refunded ${typeof r.cancel_refund_cents === "number" ? formatMoney(r.cancel_refund_cents) : ""} ${formatStamp(r.refunded_at)}.`.replace("  "," ")
-              : typeof r.cancel_refund_cents === "number"
-                ? `Refund ${formatMoney(r.cancel_refund_cents)} of the ${formatMoney(deposit)} deposit${r.cancel_fee_cents ? `, and keep the ${formatMoney(r.cancel_fee_cents)} cancellation fee` : ""}. Then mark it refunded.`
-                : `Refund the ${formatMoney(deposit)} deposit in QuickBooks, then mark it refunded.`}
+              : refundInstructions({
+                  depositLabel: formatMoney(deposit),
+                  refundLabel: typeof r.cancel_refund_cents === "number" ? formatMoney(r.cancel_refund_cents) : null,
+                  feeLabel: r.cancel_fee_cents ? formatMoney(r.cancel_fee_cents) : null,
+                  email: r.email,
+                  paidLabel: r.deposit_paid_at ? formatStamp(r.deposit_paid_at) : null,
+                })}
           </p>
+          {!r.refunded_at && (
+            <a className="adm-btn wide" href={stripeSearchUrl(r.email)} target="_blank" rel="noopener noreferrer">Find the payment in Stripe</a>
+          )}
           {!r.refunded_at && (
             <form action={markRefunded}>
               <input type="hidden" name="id" value={r.id} />

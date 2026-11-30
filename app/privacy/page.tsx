@@ -18,11 +18,11 @@ const sections: { title: string; text: string }[] = [
   },
   {
     title: "Who sees it",
-    text: "We do not sell your information. It is handled by the services we use to run the business: our hosting and database providers, our email sender, and our accounting software (QuickBooks), which holds client and payment records. Laboratories receive only what is needed to analyze samples.",
+    text: "We do not sell your information. It is handled by the services we use to run the business: our hosting and database providers, our email sender, our card payment processor (Stripe), and our accounting software (QuickBooks), which may hold client and invoice records. Laboratories receive only what is needed to analyze samples.",
   },
   {
     title: "Payments",
-    text: "Card payments are processed by QuickBooks Payments. We do not store your card number.",
+    text: "Card payments are processed by Stripe. We do not store your card number.",
   },
   {
     title: "How long we keep it",
