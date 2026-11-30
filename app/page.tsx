@@ -173,7 +173,7 @@ export default function Home() {
               <li>Licensed Florida mold assessor, MRSA2944.</li>
               <li>Cancel more than 24 hours ahead and your deposit is refunded in full. Within 24 hours, reschedule once for free or cancel with a $250 fee.</li>
               <li>Rescheduling is free.</li>
-              <li>Payments are processed securely through QuickBooks. We never see your card.</li>
+              <li>Card payments are processed securely by Stripe. We never see your card.</li>
               <li>Samples go to an independent accredited lab.</li>
             </ul>
           </div>
