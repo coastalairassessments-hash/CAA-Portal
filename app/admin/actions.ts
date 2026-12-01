@@ -55,6 +55,7 @@ import { confirmationWithCalendar } from "@/lib/confirmMail";
 import { serviceDb } from "@/lib/bookingServer";
 import { sendReadyReports } from "@/lib/reportServer";
 import { cleanPhone } from "@/lib/clientImport";
+import { canDeleteJob, canMoveJob, parseMove } from "@/lib/ownerEdit";
 
 export type ConfirmState = { error: string | null };
 
@@ -218,9 +219,9 @@ export async function deleteRequest(form: FormData): Promise<void> {
   const id = String(form.get("id") ?? "");
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
   const { data: r } = await supabase
-    .from("requests").select("status, deposit_paid_at, final_paid_at, qb_deposit_invoice_id").eq("id", id).single();
+    .from("requests").select("status, deposit_paid_at, final_paid_at, qb_deposit_invoice_id, qb_invoice_id, arrived_at").eq("id", id).single();
   if (!r) redirect("/admin/today");
-  if (r.status === "confirmed" || r.deposit_paid_at || r.final_paid_at) redirect(`/admin/${id}?error=nodelete`);
+  if (!canDeleteJob(r)) redirect(`/admin/${id}?error=nodelete`);
   // Close any open payment page first. If it turns out to be paid, keep the job.
   if (r.qb_deposit_invoice_id) {
     const state = await paymentState(r.qb_deposit_invoice_id);
@@ -229,12 +230,26 @@ export async function deleteRequest(form: FormData): Promise<void> {
   }
   const db = serviceDb();
   if (!db) redirect(`/admin/${id}?error=save`);
-  const { error } = await db.from("requests").delete().eq("id", id).in("status", ["new", "offered", "declined", "cancelled"]);
+  const { error } = await db.from("requests").delete().eq("id", id).in("status", ["new", "offered", "declined", "cancelled", "confirmed"]);
   if (error) {
     console.error("[delete] failed:", error.code);
     redirect(`/admin/${id}?error=save`);
   }
   redirect("/admin/today");
+}
+
+// Move a booked job to any other day and time. The owner is not held to availability or start-time rules.
+export async function moveJob(form: FormData): Promise<void> {
+  const supabase = await adminClient();
+  const id = String(form.get("id") ?? "");
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
+  const to = parseMove({ date: form.get("date"), time: form.get("time") });
+  if (!to.ok) redirect(`/admin/${id}?error=check`);
+  const { data: r } = await supabase.from("requests").select("status, final_paid_at, arrived_at, left_at, source, name, email, address, city, zip, public_token, block_hours").eq("id", id).single();
+  if (!r || !canMoveJob(r)) redirect(`/admin/${id}?error=save`);
+  const { error } = await supabase.from("requests").update({ confirmed_date: to.date, confirmed_time: to.time, preferred_date: to.date, reminded_for: null }).eq("id", id).eq("status", "confirmed");
+  if (error) redirect(`/admin/${id}?error=${error.code === "23P01" ? "moveclash" : "save"}`);
+  redirect(`/admin/${id}?saved=moved`);
 }
 
 // ---- Job drawers: client extras, lab, money ----
