@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { mapsLink, type AdminRow } from "@/lib/admin";
 import { formatTime, fullAddress, jobLabel } from "@/lib/labels";
@@ -8,6 +9,7 @@ import { progress } from "@/lib/stage";
 import { formatDateLabel } from "@/lib/dates";
 import { stampTime } from "../actions";
 import OfflineStamp, { type EtaText } from "../OfflineStamp";
+import { cancelReasonLabel } from "@/lib/cancelReason";
 import { bookingUrl } from "@/lib/links";
 import { SITE_URL_FALLBACK } from "@/lib/notify";
 
@@ -226,6 +228,16 @@ export function Cancellations({ c }: { c: ReturnType<typeof cancellations> }) {
         <span>Looked, no deposit</span><span className="amt">{c.looked30}</span>
         <span>Paid, then cancelled</span><span className="amt">{c.paid30}</span>
       </div>
+      {c.byReason.length > 0 && (
+        <>
+          <h3 className="adm-sub">Why (last 30 days)</h3>
+          <div className="adm-table">
+            {c.byReason.map((x) => (
+              <Fragment key={x.reason}><span>{cancelReasonLabel(x.reason === "none" ? null : x.reason)}</span><span className="amt">{x.n}</span></Fragment>
+            ))}
+          </div>
+        </>
+      )}
       <p className="adm-muted">Counts are for the last 30 days. <Link className="adm-link" href="/admin?tab=declined">See cancelled</Link></p>
     </section>
   );

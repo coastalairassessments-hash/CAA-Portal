@@ -113,6 +113,6 @@ describe("cancellations", () => {
       c("e", null, false), // no cancel time, never counted
       c("f", "2026-10-25T12:00:00Z", true, "confirmed"), // not cancelled
     ];
-    expect(cancellations(rows, NOW)).toEqual({ last7: 2, last30: 3, paid30: 1, looked30: 2 });
+    expect(cancellations(rows, NOW)).toEqual({ last7: 2, last30: 3, paid30: 1, looked30: 2, byReason: [{ reason: "none", n: 3 }] });
   });
 });
