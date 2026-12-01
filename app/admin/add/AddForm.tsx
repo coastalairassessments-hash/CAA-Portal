@@ -198,7 +198,7 @@ export default function AddForm({ contractors, defaultDate, defaultTime = "10:00
           </select>
         </div>
       </div>
-      <p className="adm-muted">For a job still to come: over 2 hours blocks the whole day, 2 hours leaves 12:30 open, latest start is 1:00 PM. For one already done, enter the date, when you started and the time on site. You then send the bill from the job.</p>
+      <p className="adm-muted">For a job still to come, pick any open time. For one already done, enter the date, when you started and the time on site. You then send the bill from the job.</p>
       {outcome !== "" && (() => {
         const inv = finalInvoice({ issue: issueForService(service), minutes: shownHours * 60, samples: null, extrasCents: outcome === "trip" ? 35000 : 0, depositPaidCents: null, tripOnly: outcome === "trip" });
         return <div className="adm-panel tint" style={{ gap: 4 }}><b>Invoice: {formatMoney(inv.total)}</b><span className="adm-muted">{outcome === "trip" ? "Trip fee instead of the full price." : `${service === "prv" ? "PRV" : "Assessment"} first hour, plus extra time over one hour.`} Add materials later from the job if needed.</span></div>;
