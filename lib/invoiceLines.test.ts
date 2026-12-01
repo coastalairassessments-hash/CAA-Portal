@@ -53,10 +53,10 @@ describe("closing the visit and invoicing is one panel, one pair of buttons", ()
   const panel = readFileSync("app/admin/[id]/Invoice.tsx", "utf8");
   const drawers = readFileSync("app/admin/[id]/Drawers.tsx", "utf8");
   const job = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
-  it("the panel finishes the visit and sends in one tap, or finishes and sends later", () => {
+  it("the panel finishes the visit and sends in one tap, with no second later button", () => {
     expect(panel).toContain("action={saveVisitTimes}");
     expect(panel).toContain('name="then" value="invoice">Finish and send the invoice');
-    expect(panel).toContain("Finish, send the invoice later");
+    expect(panel).not.toContain("send the invoice later");
   });
   it("the old separate close form and its second pair of buttons are gone", () => {
     expect(drawers).not.toContain('id="close"');

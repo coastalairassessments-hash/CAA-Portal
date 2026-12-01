@@ -16,7 +16,7 @@ const nyTime = (iso: string) =>
 
 // The one place a finished visit is closed and its final invoice is put together and sent: the times,
 // the charges, the bill, and a single Send. Shown from visit day until the invoice is paid.
-export default function Invoice({ r, chargesSlot, contractor, justSent = false }: { r: Job; chargesSlot: ReactNode; contractor: boolean; justSent?: boolean }) {
+export default function Invoice({ r, chargesSlot, contractor }: { r: Job; chargesSlot: ReactNode; contractor: boolean }) {
   const finished = !!r.left_at;
   const minutes = minutesOnSite(str(r.arrived_at) || null, str(r.left_at) || null);
   const samples = typeof r.lab_samples === "number" ? r.lab_samples : 0;
@@ -44,12 +44,10 @@ export default function Invoice({ r, chargesSlot, contractor, justSent = false }
         </div>
       ))}
       <div className="adm-row2"><strong>Balance due</strong><strong>{formatMoney(due)}</strong></div>
-      {!finished && <p className="adm-muted">Extra time is added once you say when you left.</p>}
       {inv.balance < 0 && <p className="adm-muted">The deposit was more than the total, so there is nothing to collect.</p>}
       {chargesSlot}
       {finished ? (
         <>
-          <p className="adm-muted">Wrong time on site? Fix it under Time on site below, and this bill updates.</p>
           <form action={sendFinalInvoice}>
             <input type="hidden" name="id" value={r.id} />
             <button className="adm-btn primary wide" type="submit" disabled={inv.balance <= 0}>
@@ -57,7 +55,7 @@ export default function Invoice({ r, chargesSlot, contractor, justSent = false }
             </button>
           </form>
           {sent && !contractor && phone && token && (
-            <a className={justSent ? "adm-btn primary wide" : "adm-btn wide"} href={smsLink(phone, balanceText(str(r.name), due, balanceLink(token, "")))}>Also text the pay link</a>
+            <a className="adm-btn primary wide" href={smsLink(phone, balanceText(str(r.name), due, balanceLink(token, "")))}>Text the pay link</a>
           )}
         </>
       ) : (
@@ -91,7 +89,6 @@ export default function Invoice({ r, chargesSlot, contractor, justSent = false }
             </label>
           </details>
           <button className="adm-btn primary wide" type="submit" name="then" value="invoice">Finish and send the invoice</button>
-          <button className="adm-btn wide" type="submit">Finish, send the invoice later</button>
         </form>
       )}
       <p className="adm-muted">{to ? `Goes to ${to}, with a link to pay by card.` : "This client has no email on file. Add one before sending."}</p>
