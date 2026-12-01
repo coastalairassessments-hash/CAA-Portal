@@ -137,7 +137,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
       {query.saved === "paid" && <p className="adm-ok" style={{ marginBottom: 14 }}>Marked paid. Any open card link was closed, and the report is released.</p>}
       {query.saved === "unpaid" && <p className="adm-ok" style={{ marginBottom: 14 }}>Moved back to unpaid.</p>}
       {query.saved === "invoice" && (
-        <p className="adm-ok" style={{ marginBottom: 14 }}>Sent. The client has been emailed the balance with a card link{typeof r.email === "string" && r.email ? ` (${r.email})` : ""}. This job moves to Paid on its own when they pay.</p>
+        <p className="adm-ok" style={{ marginBottom: 14 }}>Sent. The client has been emailed the balance with a card link{typeof r.email === "string" && r.email ? ` (${r.email})` : ""}. This job moves to Paid on its own when they pay. Next, tap Also text the pay link below so it reaches them by text too.</p>
       )}
       {query.saved === "invoice-unsent" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>The payment link is ready, but the email could not be sent. Text or call the client and give them the link from their booking page.</p>
@@ -182,6 +182,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
         <Invoice
           r={r as never}
           contractor={contractor}
+          justSent={query.saved === "invoice"}
           chargesSlot={
             <Suspense fallback={null}>
               <Charges id={r.id} locked={false} open={true} back="invoice" />
