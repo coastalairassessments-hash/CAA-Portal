@@ -37,6 +37,7 @@ import { finalInvoice, minutesOnSite } from "@/lib/billing";
 import { hoursForEntry, visitFromEntry } from "@/lib/visitTime";
 import { createCheckout, expireCheckout, isStripeId, stripeConfigured } from "@/lib/stripePay";
 import { balanceLink, siteBase } from "@/lib/finalPay";
+import { sendLogged } from "@/lib/mailLog";
 import { paymentState } from "@/lib/payState";
 import { ensureTripFee, listCharges, removeTripFee } from "@/lib/chargeServer";
 import { balanceLines } from "@/lib/balanceText";
@@ -615,7 +616,8 @@ async function sendBalanceByCard(supabase: Awaited<ReturnType<typeof adminClient
     });
     const link = contractor && r.public_token ? back : balanceLink(r.public_token, made.url);
     const first = String(r.name).trim().split(/\s+/)[0];
-    const mail = await sendEmail({
+    // Logged, so a send that fails shows on Home instead of only on a toast that is gone a moment later.
+    const mail = await sendLogged(supabase!, id, {
       to: toEmail ?? r.email,
       subject: contractor ? `Invoice ${number} - Coastal Air Assessments` : "Your balance - Coastal Air Assessments",
       text: [
@@ -642,7 +644,7 @@ async function sendBalanceByCard(supabase: Awaited<ReturnType<typeof adminClient
     sent = mail.ok;
     const { error } = await supabase!
       .from("requests")
-      .update({ qb_invoice_id: made.id, final_invoice_no: "Card link", final_invoiced_at: new Date().toISOString() })
+      .update({ qb_invoice_id: made.id, final_invoice_no: "Card link", final_invoiced_at: new Date().toISOString(), ...(mail.ok ? { email_failed_at: null, email_failed_reason: null } : {}) })
       .eq("id", id);
     if (error) console.error("[stripe] balance link made but not saved:", error.code);
   } catch (e) {
@@ -650,7 +652,7 @@ async function sendBalanceByCard(supabase: Awaited<ReturnType<typeof adminClient
     console.error("[stripe] balance link failed:", e instanceof Error ? e.message : e);
     redirect(`/admin/${id}?error=stripe`);
   }
-  redirect(`/admin/${id}?saved=${sent ? "invoice" : "invoice-unsent"}`);
+  redirect(`/admin/${id}?saved=${sent ? "invoice" : "invoice-unsent"}#invoice`);
 }
 
 // Create the final invoice in QuickBooks and email it. QuickBooks sends it; we keep the number.

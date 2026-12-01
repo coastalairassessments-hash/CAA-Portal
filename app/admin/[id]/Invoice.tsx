@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { finalInvoice, minutesOnSite } from "@/lib/billing";
 import { invoiceLines } from "@/lib/invoiceLines";
 import { formatMoney } from "@/lib/pricing";
+import { balanceLink } from "@/lib/finalPay";
+import { balanceText } from "@/lib/invoiceText";
+import { smsLink } from "@/lib/confirm";
 import { isStripeId } from "@/lib/stripePay";
 import { saveVisitTimes, sendFinalInvoice } from "../actions";
 
@@ -13,7 +16,7 @@ const nyTime = (iso: string) =>
 
 // The one place a finished visit is closed and its final invoice is put together and sent: the times,
 // the charges, the bill, and a single Send. Shown from visit day until the invoice is paid.
-export default function Invoice({ r, chargesSlot, contractor }: { r: Job; chargesSlot: ReactNode; contractor: boolean }) {
+export default function Invoice({ r, chargesSlot, contractor, justSent = false }: { r: Job; chargesSlot: ReactNode; contractor: boolean; justSent?: boolean }) {
   const finished = !!r.left_at;
   const minutes = minutesOnSite(str(r.arrived_at) || null, str(r.left_at) || null);
   const samples = typeof r.lab_samples === "number" ? r.lab_samples : 0;
@@ -29,6 +32,8 @@ export default function Invoice({ r, chargesSlot, contractor }: { r: Job; charge
   const sent = isStripeId(typeof r.qb_invoice_id === "string" ? r.qb_invoice_id : null);
   const to = contractor ? "the contractor" : str(r.email) || null;
   const due = Math.max(inv.balance, 0);
+  const token = str(r.public_token);
+  const phone = str(r.phone);
   return (
     <section className="adm-panel line" id="invoice">
       <h2>{finished ? "Final invoice" : "Finish the visit and invoice"}</h2>
@@ -51,6 +56,9 @@ export default function Invoice({ r, chargesSlot, contractor }: { r: Job; charge
               {sent ? "Resend" : "Send"} invoice for {formatMoney(due)}
             </button>
           </form>
+          {sent && !contractor && phone && token && (
+            <a className={justSent ? "adm-btn primary wide" : "adm-btn wide"} href={smsLink(phone, balanceText(str(r.name), due, balanceLink(token, "")))}>Also text the pay link</a>
+          )}
         </>
       ) : (
         <form action={saveVisitTimes} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
