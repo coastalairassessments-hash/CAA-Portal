@@ -16,7 +16,8 @@ import { SITE_URL_FALLBACK } from "@/lib/notify";
 import { MAX_SUMMARY } from "@/lib/visitSummary";
 import { depositCents, firstHourCents, formatMoney } from "@/lib/pricing";
 import { googleCalendarLink } from "@/lib/calendar";
-import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, markRefunded, sendVisitSummary } from "../actions";
+import { canDeleteJob, canMoveJob } from "@/lib/ownerEdit";
+import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, moveJob, markRefunded, sendVisitSummary } from "../actions";
 import { hoursUntil } from "@/lib/cancel";
 import { STAGES, stageDone } from "@/lib/stage";
 import { clientTypeLabel, intakeLines } from "@/lib/intake";
@@ -112,8 +113,12 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
       {query.error === "charge" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>{typeof query.why === "string" ? query.why.slice(0, 160) : "That charge did not save."}</p>
       )}
+      {query.error === "moveclash" && (
+        <p className="adm-err" style={{ marginBottom: 14 }}>That time overlaps another booked job. Pick a different time.</p>
+      )}
+      {query.saved === "moved" && <p className="adm-ok" style={{ marginBottom: 14 }}>Moved.</p>}
       {query.error === "nodelete" && (
-        <p className="adm-err" style={{ marginBottom: 14 }}>This job has money paid on it, so it cannot be deleted. Cancel it instead.</p>
+        <p className="adm-err" style={{ marginBottom: 14 }}>This job has money or a visit on it, so it cannot be deleted. Cancel it instead.</p>
       )}
       {query.error === "stripe" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>The card link could not be made. Nothing was sent. Open More, tap Test deposit payments, then try again.</p>
@@ -290,6 +295,16 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
               {contractor ? "No deposit. Invoice after the job." : `Deposit received${r.deposit_paid_at ? ` ${formatStamp(r.deposit_paid_at)}` : ""}.`}
             </div>
           </section>
+          {canMoveJob(r as never) && (
+            <form action={moveJob} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <input type="hidden" name="id" value={r.id} />
+              <div className="adm-row">
+                <input name="date" type="date" defaultValue={booking.date} required aria-label="New date" />
+                <input name="time" type="time" step={900} defaultValue={booking.time.slice(0, 5)} required aria-label="New time" />
+              </div>
+              <button className="adm-btn wide" type="submit">Move to this day and time</button>
+            </form>
+          )}
           <a className="adm-btn outline wide" href={googleCalendarLink({ ...r, notes: r.notes ?? "" }, booking)} target="_blank" rel="noreferrer">
             Add to Google Calendar
           </a>
@@ -336,7 +351,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
         <Suspense fallback={null}>
           <FieldNotes id={r.id} open={query.saved === "field"} />
         </Suspense>
-        {r.status !== "confirmed" && !r.deposit_paid_at && !r.final_paid_at && (
+        {canDeleteJob(r as never) && (
           <details className="adm-group">
             <summary>Delete this request</summary>
             <p className="adm-muted">Removes it for good. The client is not emailed, and any open payment page is closed.</p>
