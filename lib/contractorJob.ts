@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { addDays, isRealDate, todayInNewYork } from "./dates";
-import { LATEST_START } from "./slots";
 
 export const SERVICES = [
   { value: "prv", label: "Post-remediation verification (PRV)", issue: "post_remediation" },
@@ -44,7 +43,6 @@ export function parseContractorJob(input: unknown, now: Date = new Date()) {
       message: "For a job still to come pick today or later. For a job that already happened pick a date in the last 4 months.",
       path: ["date"],
     })
-    .refine((v) => v.outcome !== "" || v.time <= LATEST_START, { message: "The latest start is 1:00 PM", path: ["time"] })
     .safeParse(input);
 }
 

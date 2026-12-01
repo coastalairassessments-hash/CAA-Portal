@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { issueForService, parseContractorJob } from "./contractorJob";
 
@@ -16,9 +17,14 @@ describe("parseContractorJob", () => {
   it("needs a contractor", () => {
     expect(parseContractorJob({ ...good, newName: "" }, NOW).success).toBe(false);
   });
-  it("the latest start is 1:00 PM", () => {
-    expect(parseContractorJob({ ...good, time: "13:00" }, NOW).success).toBe(true);
-    expect(parseContractorJob({ ...good, time: "13:15" }, NOW).success).toBe(false);
+  it("the owner can add a job at any time of day, such as 2 PM", () => {
+    expect(parseContractorJob({ ...good, time: "14:00" }, NOW).success).toBe(true);
+    expect(parseContractorJob({ ...good, time: "17:30" }, NOW).success).toBe(true);
+  });
+  it("the database rule holds real time only, so a 10 to 1 visit leaves 2 PM free", () => {
+    const sql = readFileSync("supabase/migrations/0035_owner_schedule.sql", "utf8");
+    expect(sql).not.toMatch(/block_hours > 2/);
+    expect(sql).toContain("requests_no_double_booking");
   });
   it("rejects bad address, date, time and hours", () => {
     expect(parseContractorJob({ ...good, address: "x" }, NOW).success).toBe(false);
