@@ -1,3 +1,4 @@
+import { slotStarted } from "./availability";
 import { z } from "zod";
 import { parseRefCode } from "./referrals";
 import { CLIENT_TYPE_VALUES, PROPERTY_TYPE_VALUES, WATER_WHEN, YES_NO, isOrg } from "./intake";
@@ -124,6 +125,9 @@ export function buildRequestSchema(now: Date = new Date()) {
   }).refine((v) => !isOrg(v.clientType) || v.company.length > 0, {
     message: "Enter the company or association name",
     path: ["company"],
+  }).refine((v) => !(v.preferredDate === today && slotStarted(v.preferredTime, now)), {
+    message: "That time has already started today. Pick a later time or another day.",
+    path: ["preferredTime"],
   }).refine((v) => timesFor(v.sizeBand).includes(v.preferredTime), {
     message: "Larger properties start at 10:00 AM",
     path: ["preferredTime"],

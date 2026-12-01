@@ -4,6 +4,7 @@ import Logo from "@/app/components/Logo";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { nextBookableDates, todayInNewYork } from "@/lib/dates";
+import { startedToday } from "@/lib/availability";
 import { heldSlots } from "@/lib/availabilityServer";
 import { prefillByToken } from "@/lib/bookingServer";
 import RequestFlow from "./RequestFlow";
@@ -18,8 +19,9 @@ export const metadata: Metadata = {
 async function Flow({ again, refCode }: { again?: string; refCode?: string }) {
   await connection();
   const prefill = again ? await prefillByToken(again) : null;
-  const dates = nextBookableDates(new Date(), 40, 1);
-  const held = await heldSlots(todayInNewYork());
+  const dates = nextBookableDates(new Date(), 40, 0);
+  const now = new Date();
+  const held = [...(await heldSlots(todayInNewYork())), ...startedToday(todayInNewYork(), now)];
   return <RequestFlow dates={dates} held={held} again={prefill ?? undefined} refCode={parseRefCode(refCode) ?? undefined} />;
 }
 

@@ -35,3 +35,19 @@ export function soonestSlot(dates: string[], held: Zoned[], longVisit: boolean, 
   }
   return null;
 }
+
+const nyMinutes = (now: Date) => {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
+  return h * 60 + m;
+};
+
+// Has this start time already come today? A client can book today until the slot's start.
+export function slotStarted(time: string, now: Date): boolean {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m <= nyMinutes(now);
+}
+
+// Today's start times that have already come, shown to clients as taken.
+export function startedToday(today: string, now: Date): Slot[] {
+  return SLOT_TIMES.filter((t) => slotStarted(t, now)).map((time) => ({ date: today, time, hours: 1 }));
+}
