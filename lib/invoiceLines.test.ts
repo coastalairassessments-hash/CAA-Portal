@@ -34,8 +34,9 @@ describe("invoiceLines", () => {
 
 describe("the job page has one way to send the final invoice", () => {
   const job = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
-  it("shows the invoice panel once the visit is finished and unpaid", () => {
-    expect(job).toContain('const invoicing = r.status === "confirmed" && !!r.left_at && !r.final_paid_at;');
+  it("shows the invoice panel from visit day until it is paid", () => {
+    expect(job).toContain('const invoicing = r.status === "confirmed" && !r.final_paid_at && underway;');
+    expect(job).toContain("r.confirmed_date <= todayInNewYork()");
     expect(job).toMatch(/\{invoicing && \(\s*<Invoice\b/);
   });
   it("does not carry a second Send button or a second charges form while the panel is showing", () => {
@@ -45,5 +46,21 @@ describe("the job page has one way to send the final invoice", () => {
   it("the panel's button is the one that sends", () => {
     const panel = readFileSync("app/admin/[id]/Invoice.tsx", "utf8");
     expect(panel).toContain("action={sendFinalInvoice}");
+  });
+});
+
+describe("closing the visit and invoicing is one panel, one pair of buttons", () => {
+  const panel = readFileSync("app/admin/[id]/Invoice.tsx", "utf8");
+  const drawers = readFileSync("app/admin/[id]/Drawers.tsx", "utf8");
+  const job = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+  it("the panel finishes the visit and sends in one tap, or finishes and sends later", () => {
+    expect(panel).toContain("action={saveVisitTimes}");
+    expect(panel).toContain('name="then" value="invoice">Finish and send the invoice');
+    expect(panel).toContain("Finish, send the invoice later");
+  });
+  it("the old separate close form and its second pair of buttons are gone", () => {
+    expect(drawers).not.toContain('id="close"');
+    expect(drawers).not.toContain("Close the job and send the invoice");
+    expect(job).not.toContain('href="#close"');
   });
 });

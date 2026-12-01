@@ -23,6 +23,7 @@ import { clientTypeLabel, intakeLines } from "@/lib/intake";
 import ConfirmForm from "./ConfirmForm";
 import { driveZone, type Zoned } from "@/lib/driveTime";
 import Drawers from "./Drawers";
+import { todayInNewYork } from "@/lib/dates";
 import Invoice from "./Invoice";
 
 type Query = Record<string, string | string[] | undefined>;
@@ -46,8 +47,9 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
   const offer = r.status === "offered" ? slot : null;
   const deposit = (r.deposit_cents as number | null) ?? depositCents(r.issue);
   const open = r.status !== "declined" && r.status !== "cancelled";
-  // Finished but not paid: the invoice panel is where the final bill is put together and sent.
-  const invoicing = r.status === "confirmed" && !!r.left_at && !r.final_paid_at;
+  // Visit day or later, and not paid: one panel finishes the visit and puts the final bill together and sends it.
+  const underway = !!(r.en_route_at || r.arrived_at || r.left_at) || (!!r.confirmed_date && r.confirmed_date <= todayInNewYork());
+  const invoicing = r.status === "confirmed" && !r.final_paid_at && underway;
   const emailNote = query.email;
   const cr = { ...r, phone: r.phone ?? "", city: r.city ?? "", zip: r.zip ?? "" }; // client rows always have a phone; contractor rows never reach the text buttons
 
@@ -389,8 +391,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
               className="adm-btn primary"
             />
           )}
-          {r.status === "confirmed" && !r.left_at && <a className="adm-btn" href="#close">I was there</a>}
-          {invoicing && <a className="adm-btn primary" href="#invoice">Invoice</a>}
+          {invoicing && <a className={r.left_at ? "adm-btn primary" : "adm-btn"} href="#invoice">{r.left_at ? "Invoice" : "Finish"}</a>}
           {r.status === "confirmed" && r.left_at && r.final_paid_at && <span className="adm-btn off">Paid</span>}
           {(r.status === "offered" || r.status === "confirmed") && <a className="adm-btn danger" href="#cancel">Cancel</a>}
         </div>
