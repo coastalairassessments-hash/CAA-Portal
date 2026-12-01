@@ -17,6 +17,7 @@ import { heldSlots } from "@/lib/availabilityServer";
 import { overlaps } from "@/lib/slots";
 import { todayInNewYork } from "@/lib/dates";
 import { validRating } from "@/lib/feedback";
+import { parseCancelReason } from "@/lib/cancelReason";
 
 // A client cancels their own booking. Same rule as the policy: refund if more than 24 hours ahead.
 export async function cancelMyBooking(form: FormData): Promise<void> {
@@ -46,6 +47,7 @@ export async function cancelMyBooking(form: FormData): Promise<void> {
   }
   const refund = paid ? outcome.refundCents > 0 : false;
   const now = new Date().toISOString();
+  const why = parseCancelReason(form);
 
   const { error } = await db
     .from("requests")
@@ -59,6 +61,8 @@ export async function cancelMyBooking(form: FormData): Promise<void> {
       cancel_refund_cents: paid ? outcome.refundCents : null,
       cancel_policy_version: r.policy_version ?? null,
       cancel_confirmed_at: paid && outcome.window === "late" ? now : null,
+      cancel_reason: why.reason,
+      cancel_note: why.note,
     })
     .eq("id", r.id)
     .in("status", ["new", "offered", "confirmed"]);

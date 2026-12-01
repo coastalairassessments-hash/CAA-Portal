@@ -24,6 +24,7 @@ import { TIMES } from "@/lib/request";
 import { formatDateLabel } from "@/lib/dates";
 import { formatTime } from "@/lib/labels";
 import { cancelMyBooking, rescheduleMyBooking } from "../actions";
+import CancelReason from "./CancelReason";
 import LiveRefresh from "./LiveRefresh";
 import ClientPhotos from "./ClientPhotos";
 import { isClientPhoto, MAX_CLIENT_PHOTOS } from "@/lib/fieldNotes";
@@ -113,6 +114,7 @@ async function Booking({ params, searchParams }: Props) {
           </p>
           <form action={cancelMyBooking}>
             <input type="hidden" name="token" value={token} />
+            <CancelReason id="late" />
             <label className="check">
               <input type="checkbox" name="accept" required /> I understand: {formatMoney(outcome.feeCents)} is kept and {formatMoney(outcome.refundCents)} is refunded.
             </label>
@@ -212,6 +214,7 @@ async function Booking({ params, searchParams }: Props) {
           <p>{v.cancelNote}</p>
           <form action={cancelMyBooking}>
             <input type="hidden" name="token" value={token} />
+            <CancelReason id="plain" />
             <button type="submit" className="btn btn-quiet">Cancel this booking</button>
           </form>
         </section>

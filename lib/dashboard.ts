@@ -29,6 +29,7 @@ export type DashRow = {
   referral_code?: string | null;
   referral_thanked_at?: string | null;
   cancelled_at?: string | null;
+  cancel_reason?: string | null;
 };
 
 const easternDay = (iso: string) => todayInNewYork(new Date(iso));
@@ -144,5 +145,11 @@ export function cancellations(rows: DashRow[], now: Date = new Date()) {
     last30: d30.length,
     paid30: d30.filter((r) => !!r.deposit_paid_at).length,
     looked30: d30.filter((r) => !r.deposit_paid_at).length,
+    // Why, for the last 30 days, most common first. Cancels with no reason (older ones, inspector cancels) are counted as none.
+    byReason: Object.entries(
+      d30.reduce<Record<string, number>>((m, r) => ({ ...m, [r.cancel_reason ?? "none"]: (m[r.cancel_reason ?? "none"] ?? 0) + 1 }), {}),
+    )
+      .map(([reason, n]) => ({ reason, n }))
+      .sort((a, b) => b.n - a.n),
   };
 }
