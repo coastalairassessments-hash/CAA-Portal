@@ -6,19 +6,28 @@ import { formatMoney } from "@/lib/pricing";
 import { addCharge, deleteCharge } from "../chargeActions";
 
 // Materials and fees on a job: lab samples, a trip fee, anything else. They add to the balance.
-export default async function Charges({ id, locked, open }: { id: string; locked: boolean; open: boolean }) {
+// `back` is the part of the page to land on after a change, so the bill is the next thing you see.
+export default async function Charges({ id, locked, open, back = "charges" }: { id: string; locked: boolean; open: boolean; back?: "invoice" | "charges" }) {
   await connection();
   const supabase = await supabaseForUser();
   const charges = await listCharges(supabase, id);
+  const hidden = (preset: string) => (
+    <>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="back" value={back} />
+      <input type="hidden" name="preset" value={preset} />
+    </>
+  );
   return (
     <details className="adm-group" id="charges" open={open || charges.length > 0 || undefined}>
-      <summary>Materials and charges <span className="v">{charges.length ? `${charges.length} on this job` : "none yet"}</span></summary>
+      <summary>Add to the invoice <span className="v">{charges.length ? `${charges.length} added` : "nothing added"}</span></summary>
       {charges.map((c) => (
         <div key={c.id} className="adm-note">
           {c.description}{c.qty !== 1 ? ` (${c.qty} x ${formatMoney(c.unit_cents)})` : ""}: <strong>{formatMoney(chargeCents(c))}</strong>
           {!locked && (
             <form action={deleteCharge}>
               <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="back" value={back} />
               <input type="hidden" name="row" value={c.id} />
               <button className="adm-quiet" type="submit">Remove</button>
             </form>
@@ -26,32 +35,35 @@ export default async function Charges({ id, locked, open }: { id: string; locked
         </div>
       ))}
       {!locked && (
-        <form action={addCharge} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <input type="hidden" name="id" value={id} />
-          <div className="adm-field">
-            <label htmlFor="preset">Add</label>
-            <select id="preset" name="preset" defaultValue="sample">
-              <option value="sample">Lab sample ($85 each)</option>
-              <option value="trip">Trip fee ($350)</option>
-              <option value="other">Something else</option>
-            </select>
-          </div>
-          <div className="adm-row">
+        <>
+          <form action={addCharge} className="adm-row" style={{ alignItems: "end" }}>
+            {hidden("sample")}
             <div className="adm-field">
-              <label htmlFor="qty">How many</label>
-              <input id="qty" name="qty" defaultValue="1" inputMode="decimal" />
+              <label htmlFor={`qty-${back}`}>Lab samples ($85 each)</label>
+              <input id={`qty-${back}`} name="qty" defaultValue="1" inputMode="numeric" />
             </div>
-            <div className="adm-field">
-              <label htmlFor="price">Price each ($)</label>
-              <input id="price" name="price" inputMode="decimal" placeholder="Leave blank for the usual" />
-            </div>
-          </div>
-          <div className="adm-field">
-            <label htmlFor="description">Describe it (only for something else)</label>
-            <input id="description" name="description" maxLength={120} />
-          </div>
-          <button className="adm-btn primary wide" type="submit">Add to the balance</button>
-        </form>
+            <button className="adm-btn wide" type="submit">Add samples</button>
+          </form>
+          <form action={addCharge}>
+            {hidden("trip")}
+            <button className="adm-btn wide" type="submit">Add trip fee ($350)</button>
+          </form>
+          <details className="adm-sub">
+            <summary>Something else</summary>
+            <form action={addCharge} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {hidden("other")}
+              <div className="adm-field">
+                <label htmlFor={`desc-${back}`}>What is it</label>
+                <input id={`desc-${back}`} name="description" maxLength={120} />
+              </div>
+              <div className="adm-field">
+                <label htmlFor={`price-${back}`}>Price ($)</label>
+                <input id={`price-${back}`} name="price" inputMode="decimal" />
+              </div>
+              <button className="adm-btn wide" type="submit">Add to the invoice</button>
+            </form>
+          </details>
+        </>
       )}
     </details>
   );

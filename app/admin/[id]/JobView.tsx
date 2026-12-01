@@ -184,7 +184,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
           contractor={contractor}
           chargesSlot={
             <Suspense fallback={null}>
-              <Charges id={r.id} locked={false} open={true} />
+              <Charges id={r.id} locked={false} open={true} back="invoice" />
             </Suspense>
           }
         />
