@@ -16,15 +16,14 @@ import { SITE_URL_FALLBACK } from "@/lib/notify";
 import { MAX_SUMMARY } from "@/lib/visitSummary";
 import { depositCents, firstHourCents, formatMoney } from "@/lib/pricing";
 import { googleCalendarLink } from "@/lib/calendar";
-import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, markRefunded, sendFinalInvoice, sendVisitSummary } from "../actions";
-import { finalInvoice, minutesOnSite } from "@/lib/billing";
-import { isStripeId } from "@/lib/stripePay";
+import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, markRefunded, sendVisitSummary } from "../actions";
 import { hoursUntil } from "@/lib/cancel";
 import { STAGES, stageDone } from "@/lib/stage";
 import { clientTypeLabel, intakeLines } from "@/lib/intake";
 import ConfirmForm from "./ConfirmForm";
 import { driveZone, type Zoned } from "@/lib/driveTime";
 import Drawers from "./Drawers";
+import Invoice from "./Invoice";
 
 type Query = Record<string, string | string[] | undefined>;
 // The job as it comes from the database.
@@ -47,6 +46,8 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
   const offer = r.status === "offered" ? slot : null;
   const deposit = (r.deposit_cents as number | null) ?? depositCents(r.issue);
   const open = r.status !== "declined" && r.status !== "cancelled";
+  // Finished but not paid: the invoice panel is where the final bill is put together and sent.
+  const invoicing = r.status === "confirmed" && !!r.left_at && !r.final_paid_at;
   const emailNote = query.email;
   const cr = { ...r, phone: r.phone ?? "", city: r.city ?? "", zip: r.zip ?? "" }; // client rows always have a phone; contractor rows never reach the text buttons
 
@@ -115,7 +116,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
       {query.error === "stripe" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>The card link could not be made. Nothing was sent. Open More, tap Test deposit payments, then try again.</p>
       )}
-      {query.closed && <p className="adm-ok" style={{ marginBottom: 14 }}>Job saved and closed. Check the amount under Money, then send the balance.</p>}
+      {query.closed && <p className="adm-ok" style={{ marginBottom: 14 }}>Job saved and closed. Check the invoice below and send it.</p>}
       {query.error === "nobalance" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>Nothing is owed on this job, so there is no balance to send. If the deposit is more than the charges, the Money section shows the refund due.</p>
       )}
@@ -173,6 +174,18 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
             </li>
           ))}
         </ol>
+      )}
+
+      {invoicing && (
+        <Invoice
+          r={r as never}
+          contractor={contractor}
+          chargesSlot={
+            <Suspense fallback={null}>
+              <Charges id={r.id} locked={false} open={true} />
+            </Suspense>
+          }
+        />
       )}
 
       {r.status === "new" && approve}
@@ -311,9 +324,11 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
           r={r}
           saved={typeof query.saved === "string" ? query.saved : undefined}
           chargesSlot={
-            <Suspense fallback={null}>
-              <Charges id={r.id} locked={!!r.final_paid_at} open={query.saved === "charges"} />
-            </Suspense>
+            invoicing ? undefined : (
+              <Suspense fallback={null}>
+                <Charges id={r.id} locked={!!r.final_paid_at} open={query.saved === "charges"} />
+              </Suspense>
+            )
           }
         />
         <Suspense fallback={null}>
@@ -375,23 +390,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
             />
           )}
           {r.status === "confirmed" && !r.left_at && <a className="adm-btn" href="#close">I was there</a>}
-          {r.status === "confirmed" && r.left_at && !r.final_paid_at && (() => {
-            const inv = finalInvoice({
-              issue: r.issue,
-              minutes: minutesOnSite(r.arrived_at ?? null, r.left_at ?? null),
-              samples: typeof r.lab_samples === "number" ? r.lab_samples : null,
-              extrasCents: typeof r.extras_cents === "number" ? r.extras_cents : 0,
-              depositPaidCents: typeof r.deposit_cents === "number" ? r.deposit_cents : null,
-              tripOnly: r.trip_only === true,
-            });
-            const sent = isStripeId(typeof r.qb_invoice_id === "string" ? r.qb_invoice_id : null);
-            return (
-              <form action={sendFinalInvoice} style={{ display: "contents" }}>
-                <input type="hidden" name="id" value={r.id} />
-                <button className="adm-btn primary" type="submit">{sent ? "Resend" : "Send"} {formatMoney(Math.max(inv.balance, 0))}</button>
-              </form>
-            );
-          })()}
+          {invoicing && <a className="adm-btn primary" href="#invoice">Invoice</a>}
           {r.status === "confirmed" && r.left_at && r.final_paid_at && <span className="adm-btn off">Paid</span>}
           {(r.status === "offered" || r.status === "confirmed") && <a className="adm-btn danger" href="#cancel">Cancel</a>}
         </div>
