@@ -30,6 +30,12 @@ export type DashRow = {
   referral_thanked_at?: string | null;
   cancelled_at?: string | null;
   cancel_reason?: string | null;
+  final_invoiced_at?: string | null;
+  final_viewed_at?: string | null;
+  final_view_count?: number | null;
+  invoice_reminders?: number | null;
+  phone?: string | null;
+  public_token?: string | null;
 };
 
 const easternDay = (iso: string) => todayInNewYork(new Date(iso));

@@ -11,6 +11,7 @@ import { stampTime } from "../actions";
 import OfflineStamp, { type EtaText } from "../OfflineStamp";
 import { cancelReasonLabel } from "@/lib/cancelReason";
 import { bookingUrl } from "@/lib/links";
+import type { OwedItem } from "@/lib/owed";
 import { SITE_URL_FALLBACK } from "@/lib/notify";
 
 export type Job = AdminRow & DashRow & { en_route_at?: string | null; arrived_at: string | null; left_at: string | null };
@@ -113,6 +114,28 @@ export function Tiles({ n, refundCents = 0, thanks = 0 }: { n: ReturnType<typeof
             <span className="l">{t.label}</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// One line per person who owes you: what they owe, where the invoice stands, and one tap to act.
+export function OwedList({ items }: { items: OwedItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section>
+      <h2 className="adm-sub">Who owes you</h2>
+      <div className="adm-needs">
+        {items.map((o) => (
+          <div key={o.id} className="adm-need">
+            <Link href={`/admin/${o.id}#invoice`} className="l">
+              <strong>{o.name} · {formatMoney(o.cents)}</strong>
+              <span className="adm-muted" style={{ display: "block" }}>{o.status.text}</span>
+            </Link>
+            {o.sms ? <a className="adm-link" href={o.sms}>Text link</a> : null}
+            {o.phone ? <a className="adm-link" href={`tel:${o.phone}`}>Call</a> : null}
+          </div>
         ))}
       </div>
     </section>
