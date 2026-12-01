@@ -6,6 +6,7 @@ import { createCheckout, getCheckout, isStripeId } from "@/lib/stripePay";
 import { settleFinalPayment, siteBase } from "@/lib/finalPay";
 import { jobLabel } from "@/lib/labels";
 import { finalInvoice, minutesOnSite } from "@/lib/billing";
+import { looksLikeBot } from "@/lib/linkView";
 
 export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   await connection();
@@ -18,6 +19,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   if (r?.source === "contractor") back = new URL(`/invoice/${token}`, request.url);
   if (!r || r.final_paid_at || !isStripeId(r.qb_invoice_id)) return NextResponse.redirect(back, 303);
 
+  // Note that the client opened their pay link (not a scanner or preview). Best effort, never blocks paying.
+  if (!looksLikeBot(request.headers.get("user-agent"))) {
+    await db.from("requests").update({ final_viewed_at: new Date().toISOString(), final_view_count: (r.final_view_count ?? 0) + 1 }).eq("id", r.id).then(() => undefined, () => undefined);
+  }
   try {
     const s = await getCheckout(r.qb_invoice_id);
     if (s.paid) {

@@ -16,7 +16,7 @@ Code: github.com/coastalairassessments-hash/CAA-Portal, `main` is what Netlify d
 - Scheduled jobs run on Netlify: the briefing (hourly) and the payments sweep (every 5 minutes) call the portal with the shared key.
 
 ## Database
-Migrations are applied in Supabase through 0033 (0033 run 2026-11-30). Migration files are in `supabase/migrations/`; add new ones in order and run them in the Supabase SQL editor before merging code that needs them.
+Migrations are applied in Supabase through 0034 (0034 run 2026-12-01). Migration files are in `supabase/migrations/`; add new ones in order and run them in the Supabase SQL editor before merging code that needs them.
 
 ## Tests
 `npm test` (unit), `npx tsc --noEmit`, `npx eslint .`. All three pass on `main` as of today. Browser testing used a local stand-in database; the admin screens have been checked only against that, not logged in on the live site.

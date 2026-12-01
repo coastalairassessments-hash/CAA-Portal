@@ -9,7 +9,9 @@ import type { WeekRow } from "@/lib/week";
 import Schedule2 from "./Schedule";
 import { cancellations, money, needsYou, nextUp, pipeline, refundsDueCents, referrersToThank } from "@/lib/dashboard";
 import { todayLabel } from "@/lib/admin";
-import { Cancellations, JobCard, Later, MoneyCard, Motion, Pipeline, Tiles, type Job } from "./parts";
+import { Cancellations, JobCard, Later, MoneyCard, Motion, OwedList, Pipeline, Tiles, type Job } from "./parts";
+import { owedList } from "@/lib/owed";
+import { balanceLink, siteBase } from "@/lib/finalPay";
 
 export const metadata: Metadata = {
   title: "Home | Coastal Air Assessments",
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const COLUMNS =
-  "id, created_at, status, issue, size_band, preferred_date, preferred_time, name, phone, email, address, city, zip, notes, text_consent, confirmed_date, confirmed_time, block_hours, area, source, booking_mode, en_route_at, arrived_at, left_at, deposit_cents, deposit_paid_at, lab_samples, extras_cents, trip_only, final_paid_at, final_invoice_no, cancel_refund, cancel_refund_cents, refunded_at, email_failed_at, referral_code, referral_thanked_at, cancelled_at, cancel_reason";
+  "id, created_at, status, issue, size_band, preferred_date, preferred_time, name, phone, email, address, city, zip, notes, text_consent, confirmed_date, confirmed_time, block_hours, area, source, booking_mode, en_route_at, arrived_at, left_at, deposit_cents, deposit_paid_at, lab_samples, extras_cents, trip_only, final_paid_at, final_invoice_no, cancel_refund, cancel_refund_cents, refunded_at, email_failed_at, referral_code, referral_thanked_at, cancelled_at, cancel_reason, public_token, final_invoiced_at, final_viewed_at, final_view_count, invoice_reminders";
 
 async function Schedule({ searchParams }: Props) {
   const q = await searchParams;
@@ -55,6 +57,8 @@ async function Schedule({ searchParams }: Props) {
       <Later rows={laterBookings(all, today) as Job[]} />
 
       <Tiles n={needsYou(all)} refundCents={refundsDueCents(all)} thanks={referrersToThank(all)} />
+
+      <OwedList items={owedList(all, new Date(), (t) => balanceLink(t, siteBase()))} />
 
       <Motion rows={all} today={today} />
 
