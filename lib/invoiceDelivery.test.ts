@@ -26,10 +26,9 @@ describe("the final invoice reaches the client two ways and a failed email is no
     expect(card).toContain('"invoice-unsent"}#invoice`');
   });
   it("offers the text with the same link, and makes it the next step right after sending", () => {
-    expect(panel).toContain("Also text the pay link");
+    expect(panel).toContain("Text the pay link");
     expect(panel).toContain("balanceLink(token");
-    expect(panel).toContain('justSent ? "adm-btn primary wide"');
-    expect(job).toContain('justSent={query.saved === "invoice"}');
-    expect(job).toContain("tap Also text the pay link");
+    expect(panel).toMatch(/className="adm-btn primary wide" href=\{smsLink\(/);
+    expect(job).toContain("Now tap Text the pay link");
   });
 });
