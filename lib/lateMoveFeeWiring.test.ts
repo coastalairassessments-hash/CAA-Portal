@@ -27,3 +27,12 @@ describe("refund button stays after a failed refund", () => {
     expect(jv).not.toContain('canRefundNow(r as never) && query.error !== "refund"');
   });
 });
+
+describe("no double banner", () => {
+  it("every specific error code is excluded from the generic banner", () => {
+    const jv = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+    const handled = [...jv.matchAll(/query\.error === "([a-z]+)"/g)].map((m) => m[1]);
+    const line = jv.split("\n").find((l) => l.includes("Something did not save") === false && l.includes('.includes(String(query.error))')) ?? "";
+    for (const code of new Set(handled)) expect(line, code).toContain(`"${code}"`);
+  });
+});
