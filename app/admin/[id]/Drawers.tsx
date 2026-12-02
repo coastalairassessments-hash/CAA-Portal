@@ -109,7 +109,7 @@ export default function Drawers({ r, saved, chargesSlot }: { r: Job; saved?: str
 
       {booked && (
         <details className="adm-group" id="money">
-          <summary>Money{depositPaid !== null && <span className="v">{formatMoney(depositPaid)} deposit paid</span>}</summary>
+          <summary>Money{depositPaid !== null && <span className="v">{formatMoney(depositPaid)} deposit paid{r.final_paid_at ? " · final paid" : " · final not paid"}</span>}</summary>
           {note("money")}
           <div className="adm-table">
             {!inv.tripOnly && minutes !== null && (<><span>Time on site</span><span className="amt">{durationLabel(minutes)}</span></>)}
@@ -119,7 +119,8 @@ export default function Drawers({ r, saved, chargesSlot }: { r: Job; saved?: str
             {inv.extras > 0 && (<><span>Materials and charges</span><span className="amt">{formatMoney(inv.extras)}</span></>)}
             <span>Total</span><span className="amt">{formatMoney(inv.total)}</span>
             <span>Deposit paid</span><span className="amt">−{formatMoney(inv.deposit)}</span>
-            <span className="tot">{inv.balance < 0 ? "Refund due" : "Balance due"}</span><span className="tot amt">{formatMoney(Math.abs(inv.balance))}</span>
+            {!!r.final_paid_at && inv.balance > 0 && (<><span>Final invoice paid</span><span className="amt">−{formatMoney(inv.balance)}</span></>)}
+            <span className="tot">{inv.balance < 0 ? "Refund due" : "Balance due"}</span><span className="tot amt">{!!r.final_paid_at && inv.balance > 0 ? formatMoney(0) : formatMoney(Math.abs(inv.balance))}</span>
           </div>
           {minutes === null && <p className="adm-muted">Tap Arrived and Left to add extra time.</p>}
           <form action={saveSection} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
