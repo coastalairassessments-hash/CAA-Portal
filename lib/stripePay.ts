@@ -6,12 +6,12 @@ export const isStripeId = (id: string | null | undefined) => !!id && id.startsWi
 export const stripeKey = () => clean(process.env.STRIPE_SECRET_KEY);
 export const stripeConfigured = () => !!stripeKey();
 
-async function call(path: string, form?: URLSearchParams): Promise<Record<string, unknown>> {
+async function call(path: string, form?: URLSearchParams, extraHeaders?: Record<string, string>): Promise<Record<string, unknown>> {
   const key = stripeKey();
   if (!key) throw new Error("Stripe is not set up (STRIPE_SECRET_KEY is missing)");
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? "POST" : "GET",
-    headers: { Authorization: `Bearer ${key}`, ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+    headers: { Authorization: `Bearer ${key}`, ...extraHeaders, ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
     body: form?.toString(),
     cache: "no-store",
   });
@@ -88,4 +88,15 @@ export async function testStripe(): Promise<void> {
     successUrl: "https://book.coastalairassessments.com/", cancelUrl: "https://book.coastalairassessments.com/",
   });
   await expireCheckout(made.id);
+}
+
+// Refunds part or all of a card payment made through Checkout. The idempotency key is the job, so pressing
+// the button twice, or a retry after a slow answer, can never refund the same job twice.
+export async function refundCheckout(sessionId: string, cents: number, idempotencyKey: string): Promise<{ id: string }> {
+  const session = await call(`checkout/sessions/${encodeURIComponent(sessionId)}`);
+  const intent = typeof session.payment_intent === "string" ? session.payment_intent : null;
+  if (!intent || session.payment_status !== "paid") throw new Error("That payment was not found as paid in Stripe");
+  const b = await call("refunds", new URLSearchParams({ payment_intent: intent, amount: String(Math.round(cents)) }), { "Idempotency-Key": idempotencyKey });
+  if (typeof b.id !== "string") throw new Error("Stripe gave no refund id");
+  return { id: b.id };
 }
