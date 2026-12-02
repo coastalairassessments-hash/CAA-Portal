@@ -19,3 +19,11 @@ describe("refund failure shows Stripe's reason", () => {
     expect(jv).toContain("Stripe said:");
   });
 });
+
+describe("refund button stays after a failed refund", () => {
+  it("is not hidden by error=refund", () => {
+    const jv = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+    expect(jv).toContain("{canRefundNow(r as never) && (");
+    expect(jv).not.toContain('canRefundNow(r as never) && query.error !== "refund"');
+  });
+});
