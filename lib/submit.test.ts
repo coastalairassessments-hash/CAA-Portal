@@ -59,7 +59,7 @@ describe("submitRequest", () => {
     const row = (deps.insert.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(row.terms_version).toBe("v1-2026-10");
     expect(row.terms_accepted_at).toBe(NOW.toISOString());
-    expect(row.policy_version).toBe("v3-2026-11");
+    expect(row.policy_version).toBe("v4-2026-12");
     expect(row.policy_accepted_at).toBe(NOW.toISOString());
   });
 

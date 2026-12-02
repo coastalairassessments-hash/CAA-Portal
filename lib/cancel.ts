@@ -36,6 +36,11 @@ export const LATE_CANCEL_FEE_CENTS = 25000;
 export const policyAllowsLateOptions = (policyVersion: string | null | undefined): boolean =>
   !!policyVersion && !policyVersion.startsWith("v2");
 
+// From policy v4 on, rescheduling inside 24 hours costs the same $250 as cancelling. Bookings accepted
+// under v3 keep their one free late reschedule.
+export const lateMoveFeeCents = (policyVersion: string | null | undefined): number =>
+  policyVersion && /^v([4-9]|\d\d)/.test(policyVersion) ? LATE_CANCEL_FEE_CENTS : 0;
+
 export type CancelOutcome = {
   window: "free" | "late";
   hoursBefore: number;
@@ -51,9 +56,12 @@ export function cancelOutcome(
   depositCents: number,
   policyVersion?: string | null,
   now: Date = new Date(),
+  // A late-reschedule fee already put on their bill comes out of the deposit if they then cancel.
+  alreadyOwedCents = 0,
 ): CancelOutcome {
   const hoursBefore = hoursUntil(date, time, now);
-  if (hoursBefore > REFUND_WINDOW_HOURS) return { window: "free", hoursBefore, feeCents: 0, refundCents: depositCents };
-  const fee = policyAllowsLateOptions(policyVersion) ? Math.min(LATE_CANCEL_FEE_CENTS, depositCents) : depositCents;
+  const owed = Math.min(Math.max(alreadyOwedCents, 0), depositCents);
+  if (hoursBefore > REFUND_WINDOW_HOURS) return { window: "free", hoursBefore, feeCents: owed, refundCents: depositCents - owed };
+  const fee = policyAllowsLateOptions(policyVersion) ? Math.min(LATE_CANCEL_FEE_CENTS + owed, depositCents) : depositCents;
   return { window: "late", hoursBefore, feeCents: fee, refundCents: depositCents - fee };
 }

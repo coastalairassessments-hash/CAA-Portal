@@ -68,3 +68,10 @@ describe("late reschedule once we are on the way", () => {
     expect(canLateMove(r, new Date("2026-10-27T13:30:00Z"))).toBe(false);
   });
 });
+
+describe("v3 vs v4 late moves", () => {
+  const inside = new Date("2026-10-27T01:00:00Z");
+  const base = { status: "confirmed", source: "client", confirmed_date: "2026-10-27", confirmed_time: "10:00", late_reschedules: 1 };
+  it("v3 allows one free late move only", () => expect(canLateMove({ ...base, policy_version: "v3-2026-11" } as never, inside)).toBe(false));
+  it("v4 allows more, each with the fee", () => expect(canLateMove({ ...base, policy_version: "v4-2026-12" } as never, inside)).toBe(true));
+});

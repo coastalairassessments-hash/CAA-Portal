@@ -16,7 +16,7 @@ import { todayInNewYork } from "@/lib/dates";
 import { reportState } from "@/lib/report";
 import { publicResources } from "@/lib/guides";
 import { canLateMove, canMove, moveOptions } from "@/lib/reschedule";
-import { cancelOutcome, policyAllowsLateOptions } from "@/lib/cancel";
+import { cancelOutcome, lateMoveFeeCents, policyAllowsLateOptions } from "@/lib/cancel";
 import { CANCEL_RULE_SHORT } from "@/lib/policy";
 import { heldSlots } from "@/lib/availabilityServer";
 import { nextBookableDates } from "@/lib/dates";
@@ -64,6 +64,7 @@ async function Booking({ params, searchParams }: Props) {
     sentPhotos = (ph ?? []).filter((p) => isClientPhoto(p.path)).length;
   }
   const lateMovable = canLateMove(r as never);
+  const moveFee = lateMoveFeeCents(r.policy_version);
   const movable = canMove(r as never) || lateMovable;
   const outcome =
     r.status === "confirmed" && r.confirmed_date && r.confirmed_time
@@ -94,7 +95,7 @@ async function Booking({ params, searchParams }: Props) {
           {lateMovable && moveSlots.length > 0 ? (
             <form action={rescheduleMyBooking} className="field">
               <input type="hidden" name="token" value={token} />
-              <p>You can reschedule once, free. Your deposit carries over.</p>
+              <p>{moveFee > 0 ? `Rescheduling within 24 hours has a ${formatMoney(moveFee)} fee for the time we held for you. Your deposit carries over, and the fee is added to your final invoice.` : "You can reschedule once, free. Your deposit carries over."}</p>
               <label htmlFor="late-slot">New time</label>
               <select id="late-slot" name="slot" required defaultValue="">
                 <option value="" disabled>Choose a time</option>
@@ -102,10 +103,15 @@ async function Booking({ params, searchParams }: Props) {
                   <option key={`${s.date}|${s.time}`} value={`${s.date}|${s.time}`}>{formatDateLabel(s.date)} at {formatTime(s.time)}</option>
                 ))}
               </select>
-              <button type="submit" className="btn">Reschedule for free</button>
+              {moveFee > 0 && (
+                <label className="check">
+                  <input type="checkbox" name="accept" required /> I understand: {formatMoney(moveFee)} is added to my final invoice.
+                </label>
+              )}
+              <button type="submit" className="btn">{moveFee > 0 ? `Reschedule and pay the ${formatMoney(moveFee)} fee` : "Reschedule for free"}</button>
             </form>
           ) : (
-            <p>A free reschedule is not available for this booking. Call or text <a href="tel:+15614000929">561-400-0929</a> if you want to talk it through.</p>
+            <p>Rescheduling is not available online for this booking. Call or text <a href="tel:+15614000929">561-400-0929</a> if you want to talk it through.</p>
           )}
           <h3>Or cancel</h3>
           <p>
@@ -244,7 +250,7 @@ async function Booking({ params, searchParams }: Props) {
       {movable && moveSlots.length > 0 && (
         <section className="bk-prep">
           <h2>Pick a different time</h2>
-          <p>{lateMovable ? "One free reschedule inside 24 hours, and your deposit carries over." : "Free, and your deposit carries over."}</p>
+          <p>{lateMovable ? (moveFee > 0 ? `Within 24 hours there is a ${formatMoney(moveFee)} fee, and your deposit carries over.` : "One free reschedule inside 24 hours, and your deposit carries over.") : "Free, and your deposit carries over."}</p>
           <form action={rescheduleMyBooking} className="field">
             <input type="hidden" name="token" value={token} />
             <label htmlFor="slot">New time</label>
@@ -261,7 +267,7 @@ async function Booking({ params, searchParams }: Props) {
 
       <section className="bk-help">
         <h2>Need a different time?</h2>
-        <p>Call or text <a href="tel:+15614000929">561-400-0929</a>. Moving a visit more than 24 hours ahead is free, and you get one free reschedule inside 24 hours.</p>
+        <p>Call or text <a href="tel:+15614000929">561-400-0929</a>. Moving a visit more than 24 hours ahead is free. Within 24 hours there is a {formatMoney(moveFee || 25000)} fee to reschedule or cancel.</p>
       </section>
 
       <p className="bk-foot">
