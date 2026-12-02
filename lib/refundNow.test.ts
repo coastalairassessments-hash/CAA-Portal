@@ -25,15 +25,26 @@ describe("refundCheckout", () => {
     const calls: { url: string; init?: RequestInit }[] = [];
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
       calls.push({ url, init });
-      const body = url.includes("checkout/sessions") ? { payment_intent: "pi_1", payment_status: "paid" } : { id: "re_1" };
+      const body = url.includes("checkout/sessions") ? { payment_intent: "pi_1", payment_status: "paid" } : url.includes("refunds?") ? { data: [] } : { id: "re_1" };
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     expect(await refundCheckout("cs_1", 51375, "refund-job1")).toEqual({ id: "re_1" });
-    const refund = calls[1];
+    const refund = calls[2];
     expect(refund.url).toContain("/refunds");
     expect(String(refund.init?.body)).toContain("payment_intent=pi_1");
     expect(String(refund.init?.body)).toContain("amount=51375");
-    expect((refund.init?.headers as Record<string, string>)["Idempotency-Key"]).toBe("refund-job1");
+    expect((refund.init?.headers as Record<string, string>)["Idempotency-Key"]).toMatch(/^refund-job1-\d+$/);
+  });
+  it("returns the refund that already exists instead of refunding twice", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(url);
+      const body = url.includes("checkout/sessions") ? { payment_intent: "pi_1", payment_status: "paid" } : { data: [{ id: "re_old", amount: 51375, status: "succeeded" }] };
+      return { ok: true, status: 200, json: async () => body } as Response;
+    });
+    expect(await refundCheckout("cs_1", 51375, "refund-job1")).toEqual({ id: "re_old" });
+    expect(calls.some((u) => u.endsWith("/refunds"))).toBe(false);
   });
   it("refuses a payment Stripe does not show as paid", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");

@@ -96,7 +96,13 @@ export async function refundCheckout(sessionId: string, cents: number, idempoten
   const session = await call(`checkout/sessions/${encodeURIComponent(sessionId)}`);
   const intent = typeof session.payment_intent === "string" ? session.payment_intent : null;
   if (!intent || session.payment_status !== "paid") throw new Error("That payment was not found as paid in Stripe");
-  const b = await call("refunds", new URLSearchParams({ payment_intent: intent, amount: String(Math.round(cents)) }), { "Idempotency-Key": idempotencyKey });
+  // Already refunded (for instance a refund Stripe finished after an approval)? Then that is the answer: never refund twice.
+  const existing = await call(`refunds?payment_intent=${encodeURIComponent(intent)}&limit=20`);
+  const list = Array.isArray(existing.data) ? (existing.data as { id?: string; amount?: number; status?: string }[]) : [];
+  const done = list.find((x) => x.amount === Math.round(cents) && x.status !== "failed" && x.status !== "canceled");
+  if (done && typeof done.id === "string") return { id: done.id };
+  // Stripe replays an old failed answer for a reused key, so the key changes each minute; the check above stops a double refund.
+  const b = await call("refunds", new URLSearchParams({ payment_intent: intent, amount: String(Math.round(cents)) }), { "Idempotency-Key": `${idempotencyKey}-${Math.floor(Date.now() / 60000)}` });
   if (typeof b.id !== "string") throw new Error("Stripe gave no refund id");
   return { id: b.id };
 }
