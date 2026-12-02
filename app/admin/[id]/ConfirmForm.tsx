@@ -48,7 +48,6 @@ export default function ConfirmForm(props: {
           </select>
         </div>
       </div>
-      <p className="adm-muted">Over 2 hours blocks the whole day. 2 hours leaves 12:30 open. Latest start is 1:00 PM.</p>
       {clash && (
         <p className="adm-err" role="status">
           Long drive. {conflictText(clash)}

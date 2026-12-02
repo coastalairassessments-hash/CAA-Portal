@@ -1,25 +1,21 @@
 import { CANCEL_RULE_SHORT, PRV_NOTICE } from "./policy";
 import { INSTASCOPE_EMAIL_LINE } from "./instascope";
 import { prepLines } from "./prep";
-import { LATEST_START } from "./slots";
 import { z } from "zod";
 import { PHONE, SIGNOFF } from "./business";
 import { bookingLine } from "./links";
-import { formatDateLabel, isRealDate, todayInNewYork } from "./dates";
+import { formatDateLabel, isRealDate } from "./dates";
 import { formatTime } from "./labels";
 import { formatMoney } from "./pricing";
 
 // What Cory enters on the confirm screen.
-export function parseConfirm(input: unknown, now: Date = new Date()) {
-  const today = todayInNewYork(now);
+export function parseConfirm(input: unknown, _now: Date = new Date()) {
   return z
     .object({
       id: z.string().uuid("Missing request"),
-      date: z
-        .string()
-        .refine(isRealDate, "Pick a valid date")
-        .refine((v) => v >= today, "Pick a date that is not in the past"),
-      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a start time").refine((v) => v <= LATEST_START, "The latest start is 1:00 PM"),
+      // Cory's own schedule: any real date (past too, for a visit already done) and any start time.
+      date: z.string().refine(isRealDate, "Pick a valid date"),
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a start time"),
       hours: z.coerce.number().int("Pick the hours").min(1, "Pick the hours").max(8, "Pick the hours"),
     })
     .safeParse(input);
