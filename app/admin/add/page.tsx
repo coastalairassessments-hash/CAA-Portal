@@ -117,7 +117,7 @@ export default function AddHub() {
 
       <section className="adm-group adm-menu">
         <h2>Add a job</h2>
-        <Link className="adm-btn primary wide" href="/admin/add/job">Schedule a visit (today or later)</Link>
+        <Link className="adm-btn primary wide" href="/admin/add/job">Add a contractor job (or any visit)</Link>
         <Link className="adm-btn wide" href="/admin/add/job?mode=done">Bill a visit that already happened</Link>
         <Link className="adm-btn wide" href="/admin/add/job?mode=trip">Bill a trip fee (not ready or no access)</Link>
       </section>
@@ -131,7 +131,7 @@ export default function AddHub() {
         <h2>Clients and contractors</h2>
         <Link className="adm-btn wide" href="/admin/clients">Client list, call, text, map</Link>
         <Link className="adm-btn wide" href="/admin/clients/new">Add a client</Link>
-        <Link className="adm-btn wide" href="/admin/contractors">Add a contractor, send billing terms</Link>
+        <Link className="adm-btn wide" href="/admin/contractors">Contractors and billing terms</Link>
         <Link className="adm-btn wide" href="/admin/payments">Payments received</Link>
       </section>
     </main>
