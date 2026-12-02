@@ -35,7 +35,7 @@ import { isSection, parseSection } from "@/lib/job";
 import { issueForService, parseContractorJob } from "@/lib/contractorJob";
 import { finalInvoice, minutesOnSite } from "@/lib/billing";
 import { hoursForEntry, visitFromEntry } from "@/lib/visitTime";
-import { createCheckout, expireCheckout, isStripeId, stripeConfigured } from "@/lib/stripePay";
+import { createCheckout, expireCheckout, isStripeId, refundCheckout, stripeConfigured } from "@/lib/stripePay";
 import { balanceLink, siteBase } from "@/lib/finalPay";
 import { sendLogged } from "@/lib/mailLog";
 import { paymentState } from "@/lib/payState";
@@ -56,6 +56,7 @@ import { serviceDb } from "@/lib/bookingServer";
 import { sendReadyReports } from "@/lib/reportServer";
 import { cleanPhone } from "@/lib/clientImport";
 import { canDeleteJob, canMoveJob, parseMove } from "@/lib/ownerEdit";
+import { canRefundNow } from "@/lib/refundHelp";
 
 export type ConfirmState = { error: string | null };
 
@@ -578,6 +579,25 @@ export async function clearEmailFailed(form: FormData): Promise<void> {
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
   await supabase.from("requests").update({ email_failed_at: null, email_failed_reason: null }).eq("id", id);
   redirect(`/admin/${id}`);
+}
+
+// One tap: refund the deposit amount the cancellation policy worked out, through Stripe, then mark it refunded.
+export async function refundNow(form: FormData): Promise<void> {
+  const supabase = await adminClient();
+  const id = String(form.get("id") ?? "");
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
+  const { data: r } = await supabase.from("requests").select("status, cancel_refund, cancel_refund_cents, deposit_paid_at, refunded_at, qb_deposit_invoice_id").eq("id", id).single();
+  if (!r || !canRefundNow(r)) redirect(`/admin/${id}?error=refund`);
+  let ok = true;
+  try {
+    await refundCheckout(String(r.qb_deposit_invoice_id), Number(r.cancel_refund_cents), `refund-${id}`);
+  } catch (e) {
+    ok = false;
+    console.error(`[refund] ${id}: ${e instanceof Error ? e.message : e}`);
+  }
+  if (!ok) redirect(`/admin/${id}?error=refund`);
+  const { error } = await supabase.from("requests").update({ refunded_at: new Date().toISOString() }).eq("id", id);
+  redirect(`/admin/${id}${error ? "?error=save" : "?saved=refunded"}`);
 }
 
 export async function markRefunded(form: FormData): Promise<void> {

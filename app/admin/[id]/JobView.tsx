@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { refundInstructions, stripeSearchUrl } from "@/lib/refundHelp";
+import { canRefundNow, refundInstructions, stripeSearchUrl } from "@/lib/refundHelp";
 import { Suspense } from "react";
 import Charges from "./Charges";
 import FieldNotes from "./FieldNotes";
@@ -17,7 +17,7 @@ import { MAX_SUMMARY } from "@/lib/visitSummary";
 import { depositCents, firstHourCents, formatMoney } from "@/lib/pricing";
 import { googleCalendarLink } from "@/lib/calendar";
 import { canDeleteJob, canMoveJob } from "@/lib/ownerEdit";
-import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, moveJob, markRefunded, sendVisitSummary } from "../actions";
+import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, moveJob, markRefunded, refundNow, sendVisitSummary } from "../actions";
 import { hoursUntil } from "@/lib/cancel";
 import { STAGES, stageDone } from "@/lib/stage";
 import { clientTypeLabel, intakeLines } from "@/lib/intake";
@@ -250,10 +250,19 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
                   paidLabel: r.deposit_paid_at ? formatStamp(r.deposit_paid_at) : null,
                 })}
           </p>
-          {!r.refunded_at && (
+          {query.error === "refund" && (
+            <p className="adm-err">The refund did not go through. Nothing was refunded. Refund it in Stripe, then tap Mark refunded.</p>
+          )}
+          {canRefundNow(r as never) && query.error !== "refund" && (
+            <form action={refundNow}>
+              <input type="hidden" name="id" value={r.id} />
+              <button className="adm-btn primary wide" type="submit">Refund {formatMoney(Number(r.cancel_refund_cents))} to their card</button>
+            </form>
+          )}
+          {!r.refunded_at && (!canRefundNow(r as never) || query.error === "refund") && (
             <a className="adm-btn wide" href={stripeSearchUrl(r.email)} target="_blank" rel="noopener noreferrer">Find the payment in Stripe</a>
           )}
-          {!r.refunded_at && (
+          {!r.refunded_at && (!canRefundNow(r as never) || query.error === "refund") && (
             <form action={markRefunded}>
               <input type="hidden" name="id" value={r.id} />
               <button className="adm-btn primary wide" type="submit">Mark refunded</button>
