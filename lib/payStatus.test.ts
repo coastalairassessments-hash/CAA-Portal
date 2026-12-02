@@ -18,7 +18,7 @@ describe("wiring", () => {
   it("job page shows it, Office and Add link contractors", () => {
     expect(readFileSync("app/admin/[id]/JobView.tsx", "utf8")).toContain("payStatusLine(");
     expect(readFileSync("app/admin/more/page.tsx", "utf8")).toContain("/admin/contractors");
-    expect(readFileSync("app/admin/add/page.tsx", "utf8")).toContain("Add a contractor job (or any visit)");
+    expect(readFileSync("app/admin/add/page.tsx", "utf8")).toContain("Schedule a visit (today or later)");
   });
 });
 
