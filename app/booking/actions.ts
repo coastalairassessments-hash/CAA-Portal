@@ -18,6 +18,8 @@ import { overlaps } from "@/lib/slots";
 import { todayInNewYork } from "@/lib/dates";
 import { validRating } from "@/lib/feedback";
 import { parseCancelReason } from "@/lib/cancelReason";
+import { canRefundNow } from "@/lib/refundHelp";
+import { refundCheckout } from "@/lib/stripePay";
 
 // A client cancels their own booking. Same rule as the policy: refund if more than 24 hours ahead.
 export async function cancelMyBooking(form: FormData): Promise<void> {
@@ -74,12 +76,25 @@ export async function cancelMyBooking(form: FormData): Promise<void> {
     if (r.booking_mode === "instant") redirect(`/booking/${token}`);
   }
 
+  // The rules are fixed, so the refund is made here and now: nothing for Cory to do. If Stripe refuses, the
+  // Refund due card on the job still has its one-tap button.
+  let refunded = false;
+  if (paid && canRefundNow({ status: "cancelled", cancel_refund: refund, cancel_refund_cents: outcome.refundCents, deposit_paid_at: r.deposit_paid_at, refunded_at: null, qb_deposit_invoice_id: r.qb_deposit_invoice_id })) {
+    try {
+      await refundCheckout(String(r.qb_deposit_invoice_id), outcome.refundCents, `refund-${r.id}`);
+      await db.from("requests").update({ refunded_at: new Date().toISOString() }).eq("id", r.id);
+      refunded = true;
+    } catch (e) {
+      console.error(`[auto-refund] ${r.id}: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+
   const slot = { date, time, hours: Number(r.block_hours ?? 1) };
   const sent = await sendEmail({ to: r.email, ...cancelEmail(r as never, slot, refund, paid, paid ? { feeCents: outcome.feeCents, refundCents: outcome.refundCents } : undefined) });
   if (!sent.ok) console.error(`[client-cancel] email not sent: ${sent.reason}`);
 
   // Tell Cory. A phone alert first; email if no phone is set up.
-  const what = `${r.name} cancelled ${formatDateLabel(date)} at ${formatTime(time)}${paid ? (outcome.window === "free" ? " (full refund due)" : ` (inside 24 hours: keep ${formatMoney(outcome.feeCents)}, refund ${formatMoney(outcome.refundCents)})`) : ""}`;
+  const what = `${r.name} cancelled ${formatDateLabel(date)} at ${formatTime(time)}${paid ? (refunded ? ` (refunded ${formatMoney(outcome.refundCents)} to their card${outcome.feeCents ? `, kept ${formatMoney(outcome.feeCents)}` : ""})` : outcome.window === "free" ? " (full refund due, tap to refund)" : ` (inside 24 hours: keep ${formatMoney(outcome.feeCents)}, refund ${formatMoney(outcome.refundCents)}, tap to refund)`) : ""}`;
   const phones = await sendPush({ title: "Booking cancelled", body: what, url: `/admin/${r.id}` });
   const to = process.env.ALERT_EMAIL?.trim();
   if (!phones && to) await sendEmail({ to, subject: "Booking cancelled", text: what });
