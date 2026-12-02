@@ -54,3 +54,16 @@ describe("wiring", () => {
     expect(view).toContain("canDeleteJob(r as never)");
   });
 });
+
+describe("telling the client after a move", () => {
+  it("writes a ready text with the new day and time", async () => {
+    const { movedText } = await import("./confirm");
+    const t = movedText("Pat Client", "Thu, Dec 3", "2:00 PM");
+    expect(t).toContain("Hi Pat");
+    expect(t).toContain("Thu, Dec 3 at 2:00 PM");
+  });
+  it("the moved banner offers a one-tap text", () => {
+    const view = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+    expect(view).toMatch(/smsLink\(String\(r\.phone\), movedText\(/);
+  });
+});

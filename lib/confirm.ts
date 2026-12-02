@@ -212,3 +212,9 @@ export function cancelEmail(
       .join("\n"),
   };
 }
+
+// A text for Cory to tap send after he moves a booked job, so the client hears it from him.
+export function movedText(name: string, dateLabel: string, timeLabel: string): string {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  return `Hi ${first}, it's Coastal Air Assessments. I need to move your visit to ${dateLabel} at ${timeLabel}. Please reply to confirm or call me if that doesn't work. Thank you!`;
+}

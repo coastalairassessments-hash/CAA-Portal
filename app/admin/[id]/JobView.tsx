@@ -9,7 +9,7 @@ import ReferralBox from "./ReferralBox";
 import { formatPhone, formatStamp, formatTime, fullAddress, jobLabel, sizeLabel } from "@/lib/labels";
 import { formatDateLabel } from "@/lib/dates";
 import { mapsLink } from "@/lib/admin";
-import { confirmText, offerText, smsLink } from "@/lib/confirm";
+import { confirmText, movedText, offerText, smsLink } from "@/lib/confirm";
 import { GOOGLE_REVIEW_URL, depositReminderText, reviewText } from "@/lib/quicktexts";
 import { feedbackUrl, RATING_LABELS } from "@/lib/feedback";
 import { SITE_URL_FALLBACK } from "@/lib/notify";
@@ -116,7 +116,16 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
       {query.error === "moveclash" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>That time overlaps another booked job. Pick a different time.</p>
       )}
-      {query.saved === "moved" && <p className="adm-ok" style={{ marginBottom: 14 }}>Moved.</p>}
+      {query.saved === "moved" && (
+        <div style={{ marginBottom: 14 }}>
+          <p className="adm-ok">Moved. The client has not been told yet.</p>
+          {booking && r.phone ? (
+            <a className="adm-btn primary wide" href={smsLink(String(r.phone), movedText(String(r.name), formatDateLabel(booking.date), formatTime(booking.time)))}>
+              Text {String(r.name).trim().split(/\s+/)[0]} the new time
+            </a>
+          ) : null}
+        </div>
+      )}
       {query.error === "nodelete" && (
         <p className="adm-err" style={{ marginBottom: 14 }}>This job has money or a visit on it, so it cannot be deleted. Cancel it instead.</p>
       )}
