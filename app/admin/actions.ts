@@ -1,5 +1,6 @@
 "use server";
 import { safeBack } from "@/lib/home";
+import { rangeDays } from "@/lib/timeOff";
 import { redirect } from "next/navigation";
 import { supabaseForUser } from "@/lib/supabase/server";
 
@@ -758,6 +759,15 @@ export async function closeSlot(form: FormData): Promise<void> {
   const back = safeBack(form.get("back"));
   if (back) redirect(back);
   redirect(`/admin/week?w=${w}${error ? "&error=save" : ""}`);
+}
+
+// Time away for several days at once: closes every day from the first date to the last.
+export async function closeRange(form: FormData): Promise<void> {
+  const supabase = await adminClient();
+  const days = rangeDays(String(form.get("from") ?? ""), String(form.get("to") ?? ""));
+  if (!supabase || days.length === 0) redirect("/admin/week?error=save");
+  const { error } = await supabase.from("time_blocks").upsert(days.map((day) => ({ day, slot: "all" })), { onConflict: "day,slot", ignoreDuplicates: true });
+  redirect(`/admin/week${error ? "?error=save" : ""}`);
 }
 
 export async function openSlot(form: FormData): Promise<void> {

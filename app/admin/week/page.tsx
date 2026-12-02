@@ -7,7 +7,7 @@ import { supabaseForUser } from "@/lib/supabase/server";
 import { addDays, formatDateLabel, todayInNewYork } from "@/lib/dates";
 import { buildWeek, mondayOf, type WeekRow } from "@/lib/week";
 import { formatTime } from "@/lib/labels";
-import { closeSlot, openSlot } from "../actions";
+import { closeRange, closeSlot, openSlot } from "../actions";
 
 export const metadata: Metadata = {
   title: "Week | Coastal Air Assessments",
@@ -129,6 +129,13 @@ export default function WeekPage(props: Props) {
       <Suspense fallback={<p className="adm-empty">Loading...</p>}>
         <WeekGrid {...props} />
       </Suspense>
+      <form action={closeRange} className="adm-card" style={{ marginTop: 16 }}>
+        <h2 className="adm-title" style={{ fontSize: 18 }}>Time off</h2>
+        <p>Clients cannot book these days.</p>
+        <label>From <input type="date" name="from" required /></label>{" "}
+        <label>To <input type="date" name="to" required /></label>{" "}
+        <button type="submit" className="adm-btn">Close these days</button>
+      </form>
     </main>
   );
 }
