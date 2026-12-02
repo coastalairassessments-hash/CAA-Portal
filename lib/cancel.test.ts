@@ -54,3 +54,17 @@ describe("late-cancel fee", () => {
     expect(cancelOutcome("2026-10-28", "10:00", 51375, "v2-2026-11", early).refundCents).toBe(51375);
   });
 });
+
+import { lateMoveFeeCents, cancelOutcome as _co } from "./cancel";
+describe("v4 late-move fee", () => {
+  const late = new Date("2026-10-26T20:00:00Z");
+  it("is $250 for v4 and nothing for older terms", () => {
+    expect(lateMoveFeeCents("v4-2026-12")).toBe(25000);
+    expect(lateMoveFeeCents("v3-2026-11")).toBe(0);
+    expect(lateMoveFeeCents("v2-2026-11")).toBe(0);
+  });
+  it("subtracts a late-reschedule fee already owed from the refund", () => {
+    expect(_co("2026-10-27", "10:00", 51375, "v4-2026-12", late, 25000)).toMatchObject({ refundCents: 1375 });
+    expect(_co("2026-10-27", "10:00", 51375, "v4-2026-12", late)).toMatchObject({ refundCents: 26375 });
+  });
+});

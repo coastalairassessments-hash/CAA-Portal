@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { bookingByToken, serviceDb, validToken } from "@/lib/bookingServer";
-import { cancelOutcome, policyAllowsLateOptions } from "@/lib/cancel";
+import { cancelOutcome, lateMoveFeeCents, policyAllowsLateOptions } from "@/lib/cancel";
 import { depositCents } from "@/lib/pricing";
 import { cancelEmail } from "@/lib/confirm";
 import { sendEmail } from "@/lib/notify";
@@ -19,6 +19,7 @@ import { todayInNewYork } from "@/lib/dates";
 import { validRating } from "@/lib/feedback";
 import { parseCancelReason } from "@/lib/cancelReason";
 import { canRefundNow } from "@/lib/refundHelp";
+import { preserveLegacy, syncExtras } from "@/lib/chargeServer";
 import { refundCheckout } from "@/lib/stripePay";
 
 // A client cancels their own booking. Same rule as the policy: refund if more than 24 hours ahead.
@@ -42,7 +43,7 @@ export async function cancelMyBooking(form: FormData): Promise<void> {
   const time = String(r.confirmed_time ?? r.preferred_time).slice(0, 5);
   const paid = r.status === "confirmed";
   const deposit = r.deposit_cents ?? depositCents(r.issue);
-  const outcome = cancelOutcome(date, time, deposit, r.policy_version);
+  const outcome = cancelOutcome(date, time, deposit, r.policy_version, new Date(), (r.late_reschedules ?? 0) * lateMoveFeeCents(r.policy_version));
   // Inside 24 hours under the current policy, they must first see the choice, and tick that they accept the fee.
   if (paid && outcome.window === "late" && policyAllowsLateOptions(r.policy_version) && form.get("accept") !== "on") {
     redirect(`/booking/${token}?late=1`);
@@ -117,6 +118,9 @@ export async function rescheduleMyBooking(form: FormData): Promise<void> {
   const next = { date, time, hours };
   const others = (await heldSlots(todayInNewYork())).filter((h) => !(h.date === cur.date && h.time === cur.time));
   if (others.some((h) => overlaps(h, next))) redirect(`/booking/${token}?error=taken`);
+  // From policy v4 a late move costs the fee: they must tick that they accept it, and it goes on their final bill.
+  const moveFee = late ? lateMoveFeeCents(r.policy_version) : 0;
+  if (moveFee > 0 && form.get("accept") !== "on") redirect(`/booking/${token}?late=1`);
   // The new time must itself be more than 24 hours out.
   if (!canMove({ ...r, confirmed_date: date, confirmed_time: time } as never)) redirect(`/booking/${token}?error=1`);
 
@@ -135,6 +139,12 @@ export async function rescheduleMyBooking(form: FormData): Promise<void> {
   const { data: moved, error } = await q.select("id");
   if (!error && late && (moved ?? []).length === 0) redirect(`/booking/${token}?error=1`);
   if (error) redirect(`/booking/${token}?error=${error.code === "23P01" ? "taken" : "1"}`);
+
+  if (moveFee > 0) {
+    await preserveLegacy(db, r.id);
+    await db.from("job_charges").insert({ request_id: r.id, kind: "other", description: "Late reschedule fee (inside 24 hours)", qty: 1, unit_cents: moveFee });
+    await syncExtras(db, r.id);
+  }
 
   const sent = await sendEmail({ to: r.email, ...movedEmail(r as never, r.id, next) });
   if (!sent.ok) console.error(`[client-move] email not sent: ${sent.reason}`);

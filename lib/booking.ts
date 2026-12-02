@@ -2,7 +2,7 @@
 import { formatDateLabel } from "./dates";
 import { formatTime } from "./labels";
 import { depositCents, formatMoney } from "./pricing";
-import { cancelOutcome, policyAllowsLateOptions } from "./cancel";
+import { cancelOutcome, policyAllowsLateOptions, lateMoveFeeCents } from "./cancel";
 import { REPLY_PROMISE } from "./business";
 import { holdActive, holdEndsAt } from "./instant";
 
@@ -79,7 +79,9 @@ export function bookingView(r: BookingRow, now: Date = new Date()) {
         o.window === "free"
           ? "Cancel now and your deposit is refunded in full."
           : policyAllowsLateOptions(r.policy_version)
-            ? `This is within 24 hours of the visit. You can reschedule once for free, or cancel with a ${formatMoney(o.feeCents)} cancellation fee and ${formatMoney(o.refundCents)} of your deposit refunded.`
+            ? lateMoveFeeCents(r.policy_version) > 0
+              ? `This is within 24 hours of the visit. Rescheduling or cancelling carries a ${formatMoney(lateMoveFeeCents(r.policy_version))} fee. If you cancel, ${formatMoney(o.refundCents)} of your deposit is refunded.`
+              : `This is within 24 hours of the visit. You can reschedule once for free, or cancel with a ${formatMoney(o.feeCents)} cancellation fee and ${formatMoney(o.refundCents)} of your deposit refunded.`
             : "This is within 24 hours of the visit, so the deposit is not refunded.";
     } else {
       cancelNote = "No deposit has been paid, so there is nothing to refund.";

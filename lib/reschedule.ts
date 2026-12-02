@@ -2,7 +2,7 @@ import { PHONE, SIGNOFF } from "./business";
 import { buildIcs } from "./ics";
 import { formatDateLabel } from "./dates";
 import { formatTime } from "./labels";
-import { hoursUntil, policyAllowsLateOptions, REFUND_WINDOW_HOURS } from "./cancel";
+import { hoursUntil, lateMoveFeeCents, policyAllowsLateOptions, REFUND_WINDOW_HOURS } from "./cancel";
 import { bookingUrl } from "./links";
 import { SITE_URL_FALLBACK } from "./notify";
 import { overlaps, type Slot } from "./slots";
@@ -26,11 +26,13 @@ export function canMove(r: Movable, now: Date = new Date()): boolean {
   return hoursUntil(r.confirmed_date, String(r.confirmed_time).slice(0, 5), now) > REFUND_WINDOW_HOURS;
 }
 
-// Inside 24 hours, one free late reschedule per booking, if the policy they accepted allows it.
+// Inside 24 hours a client may still move: one free time under policy v3, or for the $250 fee under v4.
 export function canLateMove(r: Movable, now: Date = new Date()): boolean {
   if (r.status !== "confirmed" || (r.source && r.source !== "client") || r.arrived_at || r.en_route_at || r.left_at) return false;
   if (!r.confirmed_date || !r.confirmed_time) return false;
-  if (!policyAllowsLateOptions(r.policy_version) || (r.late_reschedules ?? 0) >= 1) return false;
+  if (!policyAllowsLateOptions(r.policy_version)) return false;
+  // v3 bookings get one free late move; from v4 any number, each at the fee.
+  if (lateMoveFeeCents(r.policy_version) === 0 && (r.late_reschedules ?? 0) >= 1) return false;
   const h = hoursUntil(r.confirmed_date, String(r.confirmed_time).slice(0, 5), now);
   return h > 0 && h <= REFUND_WINDOW_HOURS;
 }
