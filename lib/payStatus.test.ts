@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { payStatusLine } from "./payStatus";
+
+describe("payStatusLine", () => {
+  const c = { status: "confirmed" };
+  it("deposit only", () => expect(payStatusLine({ ...c, deposit_paid_at: "x" }, false)).toBe("Deposit paid · Final invoice not paid"));
+  it("both", () => expect(payStatusLine({ ...c, deposit_paid_at: "x", final_paid_at: "y" }, false)).toBe("Deposit paid · Final invoice paid"));
+  it("neither", () => expect(payStatusLine(c, false)).toBe("Deposit not paid · Final invoice not paid"));
+  it("contractor has no deposit", () => {
+    expect(payStatusLine(c, true)).toBe("Final invoice not paid");
+    expect(payStatusLine({ ...c, final_paid_at: "y" }, true)).toBe("Final invoice paid");
+  });
+  it("not booked yet shows nothing", () => expect(payStatusLine({ status: "new" }, false)).toBeNull());
+});
+
+describe("wiring", () => {
+  it("job page shows it, Office and Add link contractors", () => {
+    expect(readFileSync("app/admin/[id]/JobView.tsx", "utf8")).toContain("payStatusLine(");
+    expect(readFileSync("app/admin/more/page.tsx", "utf8")).toContain("/admin/contractors");
+    expect(readFileSync("app/admin/add/page.tsx", "utf8")).toContain("Add a contractor job (or any visit)");
+  });
+});
+
+describe("week shows the whole week", () => {
+  it("does not hide days before today", () => {
+    expect(readFileSync("app/admin/week/page.tsx", "utf8")).not.toMatch(/d\.date >= today/);
+  });
+});

@@ -1,3 +1,4 @@
+import { payStatusLine } from "@/lib/payStatus";
 import Link from "next/link";
 import { canRefundNow, refundInstructions, stripeSearchUrl } from "@/lib/refundHelp";
 import { Suspense } from "react";
@@ -82,7 +83,8 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
       </Link>
       <div className="adm-chips" style={{ margin: "4px 0 8px" }}>
         <span className={`adm-chip${contractor ? "" : " solid"}`}>{contractor ? "Contractor" : clientTypeLabel(r.client_type ?? "homeowner")}</span>
-        <span className={`adm-pill${r.status === "confirmed" ? " solid" : ""}`}>{r.status === "confirmed" && !contractor && r.deposit_paid_at ? "Booked · deposit paid" : statusLabel(r.status)}</span>
+        <span className={`adm-pill${r.status === "confirmed" ? " solid" : ""}`}>{statusLabel(r.status)}</span>
+        {payStatusLine(r, !!contractor) && <span className={`adm-pill${r.final_paid_at ? " solid" : ""}`}>{payStatusLine(r, !!contractor)}</span>}
         {r.area === "outside" && <span className="adm-chip warn">Outside area</span>}
       </div>
 

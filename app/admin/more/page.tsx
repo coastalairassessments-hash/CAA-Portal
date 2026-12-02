@@ -91,6 +91,7 @@ export default function MorePage() {
         <Link className="adm-btn wide" href="/admin/payments">Payments received</Link>
         <Link className="adm-btn wide" href="/admin/texts">Quick texts</Link>
         <Link className="adm-btn wide" href="/admin/referrals">Referral partners</Link>
+        <Link className="adm-btn wide" href="/admin/contractors">Contractors</Link>
       </section>
 
       <Suspense fallback={null}>
