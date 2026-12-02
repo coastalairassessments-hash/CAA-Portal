@@ -251,7 +251,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
                 })}
           </p>
           {query.error === "refund" && (
-            <p className="adm-err">The refund did not go through. Nothing was refunded. Refund it in Stripe, then tap Mark refunded.</p>
+            <p className="adm-err">The refund did not go through. Nothing was refunded. Refund it in Stripe, then tap Mark refunded.{query.why ? ` Stripe said: ${query.why}` : ""}</p>
           )}
           {canRefundNow(r as never) && query.error !== "refund" && (
             <form action={refundNow}>

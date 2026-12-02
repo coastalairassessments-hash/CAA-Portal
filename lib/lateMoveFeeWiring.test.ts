@@ -10,3 +10,12 @@ describe("late reschedule fee wiring", () => {
     expect(a).toContain(`form.get("accept") !== "on"`);
   });
 });
+
+describe("refund failure shows Stripe's reason", () => {
+  it("passes why through the redirect and prints it", () => {
+    const act = readFileSync("app/admin/actions.ts", "utf8");
+    const jv = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+    expect(act).toContain("error=refund&why=");
+    expect(jv).toContain("Stripe said:");
+  });
+});
