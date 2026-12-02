@@ -27,3 +27,12 @@ describe("week shows the whole week", () => {
     expect(readFileSync("app/admin/week/page.tsx", "utf8")).not.toMatch(/d\.date >= today/);
   });
 });
+
+describe("Money drawer", () => {
+  it("says final paid and zeroes the balance once final is paid", () => {
+    const d = readFileSync("app/admin/[id]/Drawers.tsx", "utf8");
+    expect(d).toContain("final paid");
+    expect(d).toContain("Final invoice paid");
+    expect(d).toMatch(/final_paid_at && inv\.balance > 0 \? formatMoney\(0\)/);
+  });
+});
