@@ -1,0 +1,176 @@
+{
+ "app/admin/[id]/Charges.tsx": [
+  "Add samples",
+  "Add to the invoice",
+  "Remove"
+ ],
+ "app/admin/[id]/Drawers.tsx": [
+  "Mark final payment received",
+  "Save",
+  "Save times"
+ ],
+ "app/admin/[id]/FieldNotes.tsx": [
+  "Delete",
+  "Save note"
+ ],
+ "app/admin/[id]/Invoice.tsx": [
+  "Finish and send the invoice",
+  "Text the pay link"
+ ],
+ "app/admin/[id]/JobView.tsx": [
+  "/admin/today",
+  "Add to Google Calendar",
+  "Approve",
+  "Call",
+  "Cancel",
+  "Cancel and email client",
+  "Cancel this job",
+  "Decline and email client",
+  "Find the payment in Stripe",
+  "I handled it",
+  "Mark deposit received",
+  "Mark refunded",
+  "Move to this day and time",
+  "Navigate",
+  "Text",
+  "Text a deposit reminder",
+  "Text a review request",
+  "Text client the confirmation",
+  "Text client the offer",
+  "Yes, delete it for good"
+ ],
+ "app/admin/[id]/ReferralBox.tsx": [
+  "Save"
+ ],
+ "app/admin/[id]/ReportBox.tsx": [
+  "Open report",
+  "Release now",
+  "Remove report",
+  "Upload report"
+ ],
+ "app/admin/add/AddForm.tsx": [
+  "Save without sending"
+ ],
+ "app/admin/add/job/page.tsx": [
+  "/admin/add",
+  "Back to Add"
+ ],
+ "app/admin/add/page.tsx": [
+  "/admin",
+  "/admin/",
+  "/admin/add/job",
+  "/admin/clients",
+  "/admin/clients/new",
+  "/admin/contractors",
+  "/admin/links",
+  "/admin/payments",
+  "Add a client",
+  "Bill a visit that already happened",
+  "Client list, call, text, map",
+  "Contractors and billing terms",
+  "Enter times and bill",
+  "Everyone who owes me",
+  "Open job",
+  "Payments received",
+  "Search clients",
+  "Send a one-off payment link"
+ ],
+ "app/admin/clients/new/page.tsx": [
+  "/admin/clients",
+  "Back to Clients"
+ ],
+ "app/admin/clients/page.tsx": [
+  "/admin/clients/new",
+  "/admin/links",
+  "Add client",
+  "Add job",
+  "Call",
+  "Search",
+  "Send a payment link",
+  "Text"
+ ],
+ "app/admin/contractors/page.tsx": [
+  "/admin/more",
+  "Email a sign-in link",
+  "Save"
+ ],
+ "app/admin/links/page.tsx": [
+  "/admin/clients",
+  "Cancel this link",
+  "Email card link",
+  "Save without sending",
+  "Search clients",
+  "Send card link"
+ ],
+ "app/admin/more/PushToggle.tsx": [
+  "Send a test alert",
+  "Turn on alerts"
+ ],
+ "app/admin/more/page.tsx": [
+  "/admin",
+  "/admin/clients",
+  "/admin/contractors",
+  "/admin/links",
+  "/admin/payments",
+  "/admin/referrals",
+  "/admin/texts",
+  "Booking policy",
+  "Contractors",
+  "Payments received",
+  "Public request page",
+  "Quick texts",
+  "Referral partners",
+  "Sign out",
+  "Terms clients agree to"
+ ],
+ "app/admin/page.tsx": [
+  "/admin",
+  "/admin/",
+  "Call",
+  "Navigate",
+  "Open",
+  "Text"
+ ],
+ "app/admin/payments/page.tsx": [
+  "/admin/",
+  "Open job"
+ ],
+ "app/admin/referrals/page.tsx": [
+  "/admin/more",
+  "Add and make a link",
+  "Remove",
+  "Save phone",
+  "Text it"
+ ],
+ "app/admin/texts/page.tsx": [
+  "/admin/more",
+  "Open in Messages"
+ ],
+ "app/admin/today/Schedule.tsx": [
+  "/admin/",
+  "/admin/add/job",
+  "Add a job here",
+  "Block the whole day",
+  "Block this time",
+  "Cancel",
+  "Reopen day"
+ ],
+ "app/admin/today/parts.tsx": [
+  "/admin",
+  "/admin/",
+  "Call",
+  "Navigate",
+  "Open",
+  "See cancelled",
+  "See who owes you",
+  "Text link"
+ ],
+ "app/admin/week/page.tsx": [
+  "/admin/",
+  "/admin/week",
+  "Close these days",
+  "Earlier",
+  "Later",
+  "This week"
+ ]
+}
