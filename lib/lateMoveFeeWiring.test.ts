@@ -36,3 +36,13 @@ describe("no double banner", () => {
     for (const code of new Set(handled)) expect(line, code).toContain(`"${code}"`);
   });
 });
+
+describe("Office screen stays simple", () => {
+  it("has no contractor page and no buttons that repeat a tile, tab or the + button", () => {
+    const m = readFileSync("app/admin/more/page.tsx", "utf8");
+    expect(m).not.toContain("/admin/contractors");
+    expect(m).not.toContain("Who owes me");
+    expect(m).not.toContain("Add a job or send an invoice");
+    expect(m).toContain("/admin/payments");
+  });
+});
