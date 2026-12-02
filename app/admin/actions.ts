@@ -588,14 +588,14 @@ export async function refundNow(form: FormData): Promise<void> {
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
   const { data: r } = await supabase.from("requests").select("status, cancel_refund, cancel_refund_cents, deposit_paid_at, refunded_at, qb_deposit_invoice_id").eq("id", id).single();
   if (!r || !canRefundNow(r)) redirect(`/admin/${id}?error=refund`);
-  let ok = true;
+  let why: string | null = null;
   try {
     await refundCheckout(String(r.qb_deposit_invoice_id), Number(r.cancel_refund_cents), `refund-${id}`);
   } catch (e) {
-    ok = false;
-    console.error(`[refund] ${id}: ${e instanceof Error ? e.message : e}`);
+    why = (e instanceof Error ? e.message : String(e)).slice(0, 160);
+    console.error(`[refund] ${id}: ${why}`);
   }
-  if (!ok) redirect(`/admin/${id}?error=refund`);
+  if (why) redirect(`/admin/${id}?error=refund&why=${encodeURIComponent(why)}`);
   const { error } = await supabase.from("requests").update({ refunded_at: new Date().toISOString() }).eq("id", id);
   redirect(`/admin/${id}${error ? "?error=save" : "?saved=refunded"}`);
 }
