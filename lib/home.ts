@@ -8,7 +8,7 @@ export const HOME_WEEKS = 3;
 export function homeDays(rows: WeekRow[], blocks: Block[], today: string, weeks = HOME_WEEKS): Day[] {
   const monday = mondayOf(today);
   const all: Day[] = [];
-  for (let i = 0; i < weeks; i++) all.push(...buildWeek(rows, addDays(monday, i * 7), blocks));
+  for (let i = 0; i < weeks; i++) all.push(...buildWeek(rows, addDays(monday, i * 7), blocks, true));
   return all.filter((d) => d.date >= today);
 }
 

@@ -20,14 +20,14 @@ export type Cell = {
   state: "open" | "pending" | "booked" | "blocked" | "closed";
   rows: WeekRow[];
 };
-export type Day = { date: string; cells: Cell[]; dayClosed: boolean };
+export type Day = { date: string; cells: Cell[]; dayClosed: boolean; extra: WeekRow[] };
 export type Block = { day: string; slot: string };
 
 export const mondayOf = (date: string) => addDays(date, -((weekdayOf(date) + 6) % 7));
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 
-export function buildWeek(rows: WeekRow[], monday: string, blocks: Block[] = []): Day[] {
-  return [0, 1, 2, 3].map((n) => {
+export function buildWeek(rows: WeekRow[], monday: string, blocks: Block[] = [], withOffDays = false): Day[] {
+  return [0, 1, 2, 3, 4, 5, 6].flatMap((n): Day[] => {
     const date = addDays(monday, n);
     const dayClosed = blocks.some((b) => b.day === date && b.slot === "all");
     const cells = SLOT_TIMES.map((time): Cell => {
@@ -50,6 +50,13 @@ export function buildWeek(rows: WeekRow[], monday: string, blocks: Block[] = [])
       });
       return { time, state: asked.length ? "pending" : "open", rows: asked };
     });
-    return { date, cells, dayClosed };
+    // Every confirmed visit on this day that no start-time cell shows (a 2 PM visit, a Friday or weekend job).
+    const shown = new Set(cells.flatMap((c) => c.rows.map((r) => r.id)));
+    const extra = rows
+      .filter((r) => r.status === "confirmed" && r.confirmed_date === date && !shown.has(r.id))
+      .sort((a, b) => hhmm(a.confirmed_time).localeCompare(hhmm(b.confirmed_time)));
+    // Friday to Sunday are not booking days: they appear only when something is booked on them.
+    if (n > 3 && !(withOffDays && rows.some((r) => r.status === "confirmed" && r.confirmed_date === date))) return [];
+    return [{ date, cells, dayClosed, extra }];
   });
 }

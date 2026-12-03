@@ -95,6 +95,16 @@ function DayBlock({ day, view, today, onPick, big = false }: { day: Day; view: V
           <CellCard key={c.time} c={c} day={day} back={back} onPick={onPick} />
         ))}
       </div>
+      {day.extra.length > 0 && (
+        <div className="adm-needs" style={{ marginTop: 8 }}>
+          {day.extra.map((r) => (
+            <Link key={r.id} href={`/admin/${r.id}`} className="adm-need">
+              <span className="l">{r.confirmed_time ? formatTime(r.confirmed_time) : ""} · {r.name}</span>
+              <span className="adm-muted">Booked</span>
+            </Link>
+          ))}
+        </div>
+      )}
       {big && (
         <form action={day.dayClosed ? openSlot : closeSlot} className="sch-dayaction">
           <input type="hidden" name="day" value={day.date} /><input type="hidden" name="slot" value="all" /><input type="hidden" name="back" value={back} />
