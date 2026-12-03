@@ -1058,3 +1058,15 @@ details.adm-group[open] > summary::after { content: "\2212"; }
 .bk-rate form { margin: 0; }
 .bk-rate .btn { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 14px 4px; font-size: 1.3rem; }
 .bk-rate .btn small { font-size: 0.7rem; font-weight: 500; opacity: 0.85; }
+
+/* ===== Home: premium look (Cory approved the mockup, 2026-12-03). Look only; scoped to Home so no other screen changes. ===== */
+body:has(.adm-home) { background: #f3f5f8; }
+.adm-home .adm-title { font-size: 34px; letter-spacing: -0.025em; }
+.adm-home .adm-sub { font-size: 20px; font-weight: 700; margin: 28px 0 12px; color: var(--ink); letter-spacing: -0.01em; }
+.adm-home .adm-needs,
+.adm-home .adm-group,
+.adm-home .adm-panel,
+.adm-home .adm-card:not(.hero) { border: 0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 34, 54, 0.06), 0 6px 20px rgba(15, 34, 54, 0.05); }
+.adm-home .adm-need { min-height: 56px; border-bottom-color: #edf0f4; }
+.adm-home .adm-card.hero { border-radius: 20px; background: linear-gradient(160deg, #1e3a56 0%, #16304a 100%); box-shadow: 0 10px 30px rgba(15, 34, 54, 0.25); }
+.adm-home .adm-countpill { border: 0; box-shadow: 0 1px 2px rgba(15, 34, 54, 0.06), 0 4px 12px rgba(15, 34, 54, 0.05); }

@@ -43,3 +43,12 @@ describe("Home add-a-job-any-time button", () => {
     expect(readFileSync("lib/contractorJob.ts", "utf8")).not.toContain("LATEST_START");
   });
 });
+
+describe("Home premium look is scoped to Home", () => {
+  it("Home carries adm-home and the css targets it", () => {
+    expect(readFileSync("app/admin/today/page.tsx", "utf8")).toContain("adm-wrap adm-home");
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".adm-home .adm-card.hero");
+    expect(css).not.toMatch(/^\.adm-card\.hero \{[^}]*linear-gradient\(160deg/m);
+  });
+});
