@@ -65,6 +65,9 @@ export default function Schedule({ days, today, initialDay, initialView }: { day
         week.map((d) => <DayBlock key={d.date} day={d} view={view} today={today} onPick={setPick} />)
       )}
 
+      <Link className="adm-btn primary wide" href={`/admin/add/job?date=${day.date}`}>+ Add a job to a day (any time)</Link>
+      <p className="adm-muted">Only you see this. Client booking rules do not apply: contractor jobs, last-minute jobs, any day or hour.</p>
+
       {pick && <Sheet pick={pick} view={view} onClose={() => setPick(null)} />}
     </section>
   );
