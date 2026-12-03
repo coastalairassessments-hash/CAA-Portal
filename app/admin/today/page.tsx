@@ -86,7 +86,7 @@ async function TodayDate() {
 
 export default function TodayPage(props: Props) {
   return (
-    <main className="adm-wrap">
+    <main className="adm-wrap adm-home">
       <header className="adm-top">
         <div>
           <div className="adm-date">
