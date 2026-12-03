@@ -36,3 +36,10 @@ describe("Money drawer", () => {
     expect(d).toMatch(/final_paid_at && inv\.balance > 0 \? formatMoney\(0\)/);
   });
 });
+
+describe("Home add-a-job-any-time button", () => {
+  it("Home schedule offers it and the owner form has no client time rules", () => {
+    expect(readFileSync("app/admin/today/Schedule.tsx", "utf8")).toContain("+ Add a job to a day (any time)");
+    expect(readFileSync("lib/contractorJob.ts", "utf8")).not.toContain("LATEST_START");
+  });
+});
