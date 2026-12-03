@@ -52,3 +52,16 @@ describe("Home premium look is scoped to Home", () => {
     expect(css).not.toMatch(/^\.adm-card\.hero \{[^}]*linear-gradient\(160deg/m);
   });
 });
+
+describe("every appointment shows on Home", () => {
+  const row = (id: string, date: string, time: string) => ({ id, status: "confirmed", name: id, issue: "", confirmed_date: date, confirmed_time: time, preferred_date: null, preferred_time: null, block_hours: 1 });
+  it("lists a 2 PM visit and a Friday visit, Week page unchanged", async () => {
+    const { buildWeek } = await import("./week");
+    const mon = "2026-12-07";
+    const rows = [row("a", "2026-12-08", "14:00:00"), row("b", "2026-12-11", "10:00:00")];
+    const home = buildWeek(rows, mon, [], true);
+    expect(home.find((d) => d.date === "2026-12-08")!.extra.map((r) => r.id)).toEqual(["a"]);
+    expect(home.some((d) => d.date === "2026-12-11")).toBe(true);
+    expect(buildWeek(rows, mon).length).toBe(4);
+  });
+});
