@@ -28,7 +28,7 @@ async function Body() {
     .order("paid_at", { ascending: false })
     .limit(300);
   if (error) {
-    return <p className="adm-err">{error.code === "42P01" ? "Not set up yet. Run the 0028 SQL in Supabase." : "Could not load payments."}</p>;
+    return <p className="adm-err">{error.code === "42P01" ? "Not set up yet. Run the 0028 SQL in Supabase." : `Could not load payments. (${error.code ?? "?"}: ${error.message})`}</p>;
   }
   const rows = data ?? [];
   const month = todayInNewYork(new Date()).slice(0, 7);
