@@ -254,6 +254,20 @@ export async function moveJob(form: FormData): Promise<void> {
   redirect(`/admin/${id}?saved=moved`);
 }
 
+// Fix the address on a job. Owner only; changes nothing else.
+export async function saveAddress(form: FormData): Promise<void> {
+  const supabase = await adminClient();
+  const id = String(form.get("id") ?? "");
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin");
+  const address = String(form.get("address") ?? "").trim().slice(0, 200);
+  const city = String(form.get("city") ?? "").trim().slice(0, 100);
+  const zip = String(form.get("zip") ?? "").trim().slice(0, 10);
+  if (!address || (zip && !/^\d{5}(-\d{4})?$/.test(zip))) redirect(`/admin/${id}?error=check`);
+  const { error } = await supabase.from("requests").update({ address, city: city || null, zip: zip || null }).eq("id", id);
+  if (error) redirect(`/admin/${id}?error=save`);
+  redirect(`/admin/${id}?saved=address`);
+}
+
 // ---- Job drawers: client extras, lab, money ----
 export async function saveSection(form: FormData): Promise<void> {
   const supabase = await adminClient();
