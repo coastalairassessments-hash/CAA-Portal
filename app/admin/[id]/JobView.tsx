@@ -18,7 +18,7 @@ import { MAX_SUMMARY } from "@/lib/visitSummary";
 import { depositCents, firstHourCents, formatMoney } from "@/lib/pricing";
 import { googleCalendarLink } from "@/lib/calendar";
 import { canDeleteJob, canMoveJob } from "@/lib/ownerEdit";
-import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, moveJob, markRefunded, refundNow, sendVisitSummary } from "../actions";
+import { cancelBooking, cancelJob, clearEmailFailed, declineRequest, deleteRequest, markDepositReceived, moveJob, markRefunded, refundNow, saveAddress, sendVisitSummary } from "../actions";
 import { hoursUntil } from "@/lib/cancel";
 import { STAGES, stageDone } from "@/lib/stage";
 import { clientTypeLabel, intakeLines } from "@/lib/intake";
@@ -151,6 +151,7 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
         <p className="adm-err" style={{ marginBottom: 14 }}>The final invoice is already sent, so the times are locked.</p>
       )}
       {query.saved === "paid" && <p className="adm-ok" style={{ marginBottom: 14 }}>Marked paid. Any open card link was closed, and the report is released.</p>}
+      {query.saved === "address" && <p className="adm-ok" style={{ marginBottom: 14 }}>Address saved.</p>}
       {query.saved === "unpaid" && <p className="adm-ok" style={{ marginBottom: 14 }}>Moved back to unpaid.</p>}
       {query.saved === "invoice" && (
         <p className="adm-ok" style={{ marginBottom: 14 }}>Emailed. Now tap Text the pay link.</p>
@@ -356,6 +357,15 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
               </div>
             )}
           </div>
+          <form action={saveAddress} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <input type="hidden" name="id" value={r.id} />
+            <input name="address" type="text" defaultValue={r.address ?? ""} aria-label="Job address" placeholder="Street" required maxLength={200} />
+            <div className="adm-row">
+              <input name="city" type="text" defaultValue={r.city ?? ""} aria-label="City" placeholder="City" maxLength={100} />
+              <input name="zip" type="text" inputMode="numeric" defaultValue={r.zip ?? ""} aria-label="ZIP code" placeholder="ZIP" maxLength={10} />
+            </div>
+            <button className="adm-btn wide" type="submit">Edit address</button>
+          </form>
         </details>
         <Drawers
           r={r}

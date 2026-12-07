@@ -73,3 +73,13 @@ describe("off-slot appointments are blocks", () => {
     expect(src).not.toContain("adm-need");
   });
 });
+
+describe("job address can be edited", () => {
+  it("the job page has an address form wired to saveAddress, and the action writes only address fields", () => {
+    const page = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
+    expect(page).toContain("<form action={saveAddress}");
+    expect(page).toContain("Edit address");
+    const act = readFileSync("app/admin/actions.ts", "utf8");
+    expect(act).toContain("update({ address, city: city || null, zip: zip || null })");
+  });
+});
