@@ -96,11 +96,12 @@ function DayBlock({ day, view, today, onPick, big = false }: { day: Day; view: V
         ))}
       </div>
       {day.extra.length > 0 && (
-        <div className="adm-needs" style={{ marginTop: 8 }}>
+        <div className="wk-row" style={{ marginTop: 8 }}>
           {day.extra.map((r) => (
-            <Link key={r.id} href={`/admin/${r.id}`} className="adm-need">
-              <span className="l">{r.confirmed_time ? formatTime(r.confirmed_time) : ""} · {r.name}</span>
-              <span className="adm-muted">Booked</span>
+            <Link key={r.id} href={`/admin/${r.id}`} className="wk-cell booked">
+              <span className="wk-time">{r.confirmed_time ? formatTime(r.confirmed_time) : ""}</span>
+              <span className="wk-state">Booked</span>
+              <span className="wk-who">{r.name}</span>
             </Link>
           ))}
         </div>
