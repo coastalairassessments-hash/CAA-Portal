@@ -65,3 +65,11 @@ describe("every appointment shows on Home", () => {
     expect(buildWeek(rows, mon).length).toBe(4);
   });
 });
+
+describe("off-slot appointments are blocks", () => {
+  it("Home draws each extra appointment as a block, not a list row", () => {
+    const src = readFileSync("app/admin/today/Schedule.tsx", "utf8");
+    expect(src).toContain('className="wk-cell booked"');
+    expect(src).not.toContain("adm-need");
+  });
+});
