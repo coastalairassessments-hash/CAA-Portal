@@ -171,6 +171,18 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
           {booking ? ` · ${formatDateLabel(booking.date)} at ${formatTime(booking.time)} · about ${booking.hours} ${booking.hours === 1 ? "hr" : "hrs"}` : ""}
         </div>
         <div>{fullAddress(r)}</div>
+        <details>
+          <summary className="adm-link">Edit address</summary>
+            <form action={saveAddress} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <input type="hidden" name="id" value={r.id} />
+              <input name="address" type="text" defaultValue={r.address ?? ""} aria-label="Job address" placeholder="Street" required maxLength={200} />
+              <div className="adm-row">
+                <input name="city" type="text" defaultValue={r.city ?? ""} aria-label="City" placeholder="City" maxLength={100} />
+                <input name="zip" type="text" inputMode="numeric" defaultValue={r.zip ?? ""} aria-label="ZIP code" placeholder="ZIP" maxLength={10} />
+              </div>
+              <button className="adm-btn wide" type="submit">Save address</button>
+            </form>
+        </details>
         {!slot && !contractor && <div className="m">Asked for {formatDateLabel(r.preferred_date)} at {formatTime(r.preferred_time)}</div>}
       </div>
 
@@ -357,15 +369,6 @@ export default function JobView({ r, query, booked = [] }: { r: Job; query: Quer
               </div>
             )}
           </div>
-          <form action={saveAddress} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <input type="hidden" name="id" value={r.id} />
-            <input name="address" type="text" defaultValue={r.address ?? ""} aria-label="Job address" placeholder="Street" required maxLength={200} />
-            <div className="adm-row">
-              <input name="city" type="text" defaultValue={r.city ?? ""} aria-label="City" placeholder="City" maxLength={100} />
-              <input name="zip" type="text" inputMode="numeric" defaultValue={r.zip ?? ""} aria-label="ZIP code" placeholder="ZIP" maxLength={10} />
-            </div>
-            <button className="adm-btn wide" type="submit">Edit address</button>
-          </form>
         </details>
         <Drawers
           r={r}

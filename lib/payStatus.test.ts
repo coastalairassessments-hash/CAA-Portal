@@ -79,6 +79,7 @@ describe("job address can be edited", () => {
     const page = readFileSync("app/admin/[id]/JobView.tsx", "utf8");
     expect(page).toContain("<form action={saveAddress}");
     expect(page).toContain("Edit address");
+    expect(page.indexOf("<form action={saveAddress}")).toBeLessThan(page.indexOf("Contact <span"));
     const act = readFileSync("app/admin/actions.ts", "utf8");
     expect(act).toContain("update({ address, city: city || null, zip: zip || null })");
   });
